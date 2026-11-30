@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>4-Stroke Petrol Engine Simulator - ITI Ankleshwar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans Gujarati', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-en {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        /* 3D Label Pill Transition */
+        .part-3d-label {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+            white-space: nowrap;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+
+    <!-- Top Header & Creator Credit -->
+    <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-3 py-2.5 sm:px-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-md shrink-0">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-xl font-extrabold text-slate-900 leading-tight">
+                            ફોર-સ્ટ્રોક પેટ્રોલ એન્જિન સિમ્યુલેટર
+                        </h1>
+                        <p class="font-en text-[11px] sm:text-xs font-semibold text-blue-700 tracking-tight">
+                            Created by: Yuvrajsinh Kosamia | Supervisor Instructor (Mechanic Diesel), ITI Ankleshwar
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 w-full md:w-auto">
+                    <button id="tab-btn-sim" onclick="switchTab('sim')" class="tab-btn px-2 py-2 sm:px-3.5 sm:py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all bg-blue-600 text-white shadow-sm">
+                        ⚙️ સિમ્યુલેશન
+                    </button>
+                    <button id="tab-btn-vtd" onclick="switchTab('vtd')" class="tab-btn px-2 py-2 sm:px-3.5 sm:py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-slate-700 hover:bg-white">
+                        🕒 વાલ્વ ટાઈમિંગ
+                    </button>
+                    <button id="tab-btn-3d" onclick="switchTab('3d')" class="tab-btn px-2 py-2 sm:px-3.5 sm:py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-slate-700 hover:bg-white">
+                        🧩 3D એક્સપ્લોડેડ
+                    </button>
+                    <button id="tab-btn-quiz" onclick="switchTab('quiz')" class="tab-btn px-2 py-2 sm:px-3.5 sm:py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-slate-700 hover:bg-white">
+                        📝 ક્વિઝ ટેસ્ટ
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-2.5 py-3 sm:px-6 sm:py-4">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: 2D CUTAWAY SIMULATION (LARGE + SIDE LIVE TELEMETRY) -->
+        <!-- ========================================================= -->
+        <section id="panel-sim" class="space-y-3">
+            <!-- Side-by-Side Stage: 62% Large 2D Cutaway Canvas + 38% Live Stroke Panel (Even on Mobile!) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-2 sm:p-4">
+                <div class="flex flex-row gap-2 sm:gap-4 items-stretch">
+                    <!-- Left: Tall, High-Contrast 2D Cutaway Canvas -->
+                    <div class="w-[61%] sm:w-[63%] relative bg-gradient-to-b from-slate-50 to-slate-100 rounded-xl border border-slate-300 overflow-hidden flex items-center justify-center">
+                        <canvas id="engine2dCanvas" class="w-full h-[380px] sm:h-[470px] lg:h-[520px] block cursor-pointer"></canvas>
+                        <div class="absolute bottom-1.5 left-1.5 bg-white/90 backdrop-blur-xs px-2 py-0.5 rounded-md border border-slate-200 text-[10px] sm:text-xs text-slate-600 font-medium pointer-events-none">
+                            👆 ભાગ પર ક્લિક કરો
+                        </div>
+                    </div>
+
+                    <!-- Right: Live Stroke & Valve Telemetry Panel (No Scrolling Needed!) -->
+                    <div class="w-[39%] sm:w-[37%] flex flex-col justify-between gap-2">
+                        <!-- Active Stroke Card -->
+                        <div id="stroke-card" class="rounded-xl p-2.5 sm:p-4 border-2 border-blue-500 bg-blue-50 transition-colors duration-200">
+                            <div class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">ચાલુ સ્ટ્રોક (Stroke)</div>
+                            <div id="stroke-name-gu" class="text-base sm:text-2xl font-extrabold text-blue-700 leading-snug mt-0.5">
+                                ૧. સક્શન સ્ટ્રોક
+                            </div>
+                            <div id="stroke-name-en" class="font-en text-[11px] sm:text-sm font-bold text-blue-600">
+                                Suction / Intake Stroke
+                            </div>
+                            <p id="stroke-desc-gu" class="text-[11px] sm:text-xs text-slate-700 mt-1.5 leading-relaxed">
+                                પિસ્ટન TDC થી BDC તરફ નીચે જાય છે અને હવા-પેટ્રોલનું મિશ્રણ સિલિન્ડરમાં ખેંચાય છે.
+                            </p>
+                        </div>
+
+                        <!-- Live Telemetry Grid -->
+                        <div class="bg-slate-50 rounded-xl border border-slate-200 p-2 sm:p-3 space-y-1.5 sm:space-y-2.5 flex-1 flex flex-col justify-center">
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-1">
+                                <span class="text-[10px] sm:text-xs font-semibold text-slate-500">પિસ્ટન ગતિ:</span>
+                                <span id="tele-piston" class="text-xs sm:text-sm font-extrabold text-slate-900">TDC → BDC (નીચે)</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-1">
+                                <span class="text-[10px] sm:text-xs font-semibold text-slate-500">ઇન્લેટ વાલ્વ:</span>
+                                <span id="tele-inlet" class="inline-block px-1.5 py-0.5 rounded text-[11px] sm:text-xs font-extrabold bg-emerald-100 text-emerald-800 w-fit">ખુલ્લો (OPEN)</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-1">
+                                <span class="text-[10px] sm:text-xs font-semibold text-slate-500">એક્ઝોસ્ટ વાલ્વ:</span>
+                                <span id="tele-exhaust" class="inline-block px-1.5 py-0.5 rounded text-[11px] sm:text-xs font-extrabold bg-slate-200 text-slate-700 w-fit">બંધ (CLOSED)</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-1">
+                                <span class="text-[10px] sm:text-xs font-semibold text-slate-500">ક્રેન્ક એંગલ:</span>
+                                <span id="tele-angle" class="font-en text-xs sm:text-base font-extrabold text-indigo-700">0° / 720°</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+                                <span class="text-[10px] sm:text-xs font-semibold text-slate-500">સિલિન્ડર અંદર:</span>
+                                <span id="tele-charge" class="text-[11px] sm:text-xs font-bold text-blue-700">હવા + પેટ્રોલ મિશ્રણ</span>
+                            </div>
+                        </div>
+
+                        <!-- Color Legend Mini Box -->
+                        <div class="bg-white rounded-xl border border-slate-200 p-2 grid grid-cols-2 gap-1 text-[10px] sm:text-xs font-semibold">
+                            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>સક્શન મિશ્રણ</div>
+                            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>કમ્પ્રેશન દબાણ</div>
+                            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-500 shrink-0"></span>પાવર દહન</div>
+                            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0"></span>એક્ઝોસ્ટ ધુમાડો</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Playback & Speed Controls -->
+                <div class="mt-3 pt-3 border-t border-slate-200 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-center">
+                    <div class="lg:col-span-5 flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <button id="btn-sim-play" onclick="toggleSimPlay()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                            ⏸ થોભાવો (Pause)
+                        </button>
+                        <button onclick="stepSimAngle(15)" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm transition">
+                            +15° સ્ટેપ
+                        </button>
+                        <button onclick="jumpNextStroke()" class="px-3 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs sm:text-sm transition">
+                            આગળનો સ્ટ્રોક ⏭
+                        </button>
+                    </div>
+
+                    <!-- Direct Stroke Jump Buttons -->
+                    <div class="lg:col-span-4 grid grid-cols-4 gap-1.5">
+                        <button onclick="jumpToStroke(0)" class="py-2 px-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] sm:text-xs font-bold">૧. સક્શન</button>
+                        <button onclick="jumpToStroke(1)" class="py-2 px-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-[11px] sm:text-xs font-bold">૨. કમ્પ્રેશન</button>
+                        <button onclick="jumpToStroke(2)" class="py-2 px-1 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-[11px] sm:text-xs font-bold">૩. પાવર</button>
+                        <button onclick="jumpToStroke(3)" class="py-2 px-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-[11px] sm:text-xs font-bold">૪. એક્ઝોસ્ટ</button>
+                    </div>
+
+                    <!-- RPM Speed Slider -->
+                    <div class="lg:col-span-3 flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200">
+                        <label for="sim-rpm" class="text-xs font-bold text-slate-700 whitespace-nowrap">ગતિ (RPM):</label>
+                        <input id="sim-rpm" type="range" min="60" max="1200" step="60" value="300" oninput="updateSimRpm(this.value)" class="w-full accent-blue-600 cursor-pointer">
+                        <span id="sim-rpm-label" class="font-en text-xs font-extrabold text-blue-700 w-12 text-right">300</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Parts Explorer Card (Below 2D Simulation) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                    <h2 class="text-sm sm:text-base font-extrabold text-slate-900">🔍 એન્જિનના મુખ્ય ભાગોની માહિતી (ભાગ પસંદ કરો):</h2>
+                    <span class="text-xs text-slate-500">ચિત્ર પર અથવા નીચેના બટન પર ક્લિક કરો</span>
+                </div>
+                <div id="part-pills-2d" class="flex flex-wrap gap-1.5 mb-3"></div>
+                <div id="part-detail-2d" class="bg-blue-50/70 border border-blue-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="p2d-title" class="text-sm sm:text-base font-extrabold text-blue-900">પિસ્ટન (Piston)</span>
+                            <span id="p2d-material" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white text-slate-700 border border-slate-300">મટિરિયલ: એલ્યુમિનિયમ એલોય</span>
+                        </div>
+                        <p id="p2d-func" class="text-xs sm:text-sm text-slate-700 mt-1">સિલિન્ડરની અંદર ઉપર-નીચે (Reciprocating) ગતિ કરે છે અને દહનથી મળતા બળને કનેક્ટિંગ રોડ દ્વારા ક્રેન્કશાફ્ટ સુધી પહોંચાડે છે.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: VALVE TIMING DIAGRAM (IDEAL & ACTUAL VTD)          -->
+        <!-- ========================================================= -->
+        <section id="panel-vtd" class="hidden space-y-3">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-base sm:text-xl font-extrabold text-slate-900">વાલ્વ ટાઈમિંગ ડાયાગ્રામ (Valve Timing Diagram - 720°)</h2>
+                        <p class="text-xs sm:text-sm text-slate-600">ક્રેન્કશાફ્ટના બે ચક્ર (720°) દરમિયાન ઇન્લેટ અને એક્ઝોસ્ટ વાલ્વ ખુલવા તથા બંધ થવાની સ્થિતિ</p>
+                    </div>
+                    <!-- Ideal vs Actual Toggle -->
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200 self-start">
+                        <button id="btn-vtd-ideal" onclick="setVtdMode('ideal')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-blue-600 text-white shadow-sm transition">
+                            આઈડિયલ (Ideal VTD)
+                        </button>
+                        <button id="btn-vtd-actual" onclick="setVtdMode('actual')" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-white transition">
+                            એક્ચ્યુઅલ (Actual VTD)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mt-4 items-center">
+                    <!-- Circular 720° Diagram Canvas -->
+                    <div class="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-2 sm:p-4 flex items-center justify-center">
+                        <canvas id="vtdCanvas" class="w-full max-w-[460px] h-[340px] sm:h-[420px] block"></canvas>
+                    </div>
+
+                    <!-- VTD Controls & Angle Explanation -->
+                    <div class="lg:col-span-5 space-y-3">
+                        <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-700">વર્તમાન ક્રેન્ક એંગલ:</span>
+                                <span id="vtd-angle-readout" class="font-en text-lg sm:text-xl font-extrabold text-indigo-900">0° / 720°</span>
+                            </div>
+                            <div id="vtd-event-status" class="mt-2 text-xs sm:text-sm font-bold text-slate-800 bg-white p-2.5 rounded-lg border border-indigo-100">
+                                TDC (0°) પર ઇન્લેટ વાલ્વ ખુલે છે (IVO).
+                            </div>
+                        </div>
+
+                        <!-- VTD Playback Controls -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+                            <div class="flex flex-wrap gap-2">
+                                <button id="btn-vtd-play" onclick="toggleVtdPlay()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                                    ▶ શરૂ કરો (Start)
+                                </button>
+                                <button onclick="stepVtd(15)" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm">
+                                    +15° સ્ટેપ
+                                </button>
+                                <button onclick="resetVtd()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm">
+                                    રીસેટ
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-slate-700">ઝડપ:</span>
+                                <input id="vtd-speed" type="range" min="1" max="10" value="4" class="w-full accent-blue-600 cursor-pointer">
+                            </div>
+                        </div>
+
+                        <!-- Timing Reference Table -->
+                        <div id="vtd-timing-table" class="bg-white border border-slate-200 rounded-xl p-3 text-xs space-y-1.5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: BRIGHT REALISTIC 3D EXPLODED VIEW WITH LABELS      -->
+        <!-- ========================================================= -->
+        <section id="panel-3d" class="hidden space-y-3">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 sm:p-4">
+                <!-- Top Controls Bar -->
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-3 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">🧩 3D એક્સપ્લોડેડ વ્યુ (3D Exploded Engine Assembly)</h2>
+                        <p class="text-xs text-slate-600">આંગળી અથવા માઉસથી 360° ફેરવો, ઝૂમ કરો અને દરેક ભાગનું નામ તથા કાર્ય જુઓ</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="setExplodeTarget(0)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-bold transition">
+                            🔧 ભેગા કરો (Assemble)
+                        </button>
+                        <button onclick="setExplodeTarget(1)" class="px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+                            💥 છૂટા કરો (Explode)
+                        </button>
+                        <button id="btn-toggle-labels" onclick="toggle3dLabels()" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold transition">
+                            🏷️ નામ: ચાલુ (ON)
+                        </button>
+                        <button onclick="reset3dCamera()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold transition">
+                            🎯 રીસેટ વ્યૂ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Explode Slider Bar -->
+                <div class="my-2.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center gap-3">
+                    <span class="text-xs font-bold text-slate-700 whitespace-nowrap">એક્સપ્લોડ સ્તર:</span>
+                    <input id="explode-slider" type="range" min="0" max="100" value="85" oninput="onExplodeSlider(this.value)" class="w-full accent-blue-600 cursor-pointer">
+                    <span id="explode-pct" class="font-en text-xs font-extrabold text-blue-700 w-10 text-right">85%</span>
+                </div>
+
+                <!-- Bright Studio 3D Viewport + Live Projected Labels Overlay -->
+                <div id="three-wrapper" class="relative w-full h-[430px] sm:h-[520px] lg:h-[560px] rounded-2xl border border-slate-300 overflow-hidden bg-gradient-to-b from-slate-100 via-slate-50 to-slate-200 select-none touch-none">
+                    <canvas id="threeCanvas" class="w-full h-full block"></canvas>
+                    <!-- SVG Leader Lines Layer -->
+                    <svg id="labels-svg" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+                    <!-- HTML Pill Badges Layer -->
+                    <div id="labels-html" class="absolute inset-0 w-full h-full pointer-events-none overflow-hidden"></div>
+                </div>
+
+                <!-- Selected 3D Part Info Card -->
+                <div class="mt-3 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-blue-600 text-white text-[11px] font-bold">પસંદ કરેલ 3D ભાગ</span>
+                            <h3 id="p3d-name" class="text-sm sm:text-base font-extrabold text-slate-900">પિસ્ટન અને પિસ્ટન રિંગ્સ (Piston & Rings)</h3>
+                            <span id="p3d-mat" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-white text-slate-700 border border-slate-300">મટિરિયલ: એલ્યુમિનિયમ એલોય અને કાસ્ટ આયર્ન</span>
+                        </div>
+                        <p id="p3d-desc" class="text-xs sm:text-sm text-slate-700 mt-1.5">
+                            પિસ્ટન સિલિન્ડરમાં ઉપર-નીચે ગતિ કરે છે. તેના ઉપરના ખાંચામાં કમ્પ્રેશન રિંગ્સ ગેસ લીકેજ રોકે છે અને નીચેની ઓઇલ રિંગ વધારાનું લુબ્રિકેટિંગ ઓઇલ સાફ કરે છે.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: INTERACTIVE MCQ QUIZ (10 QUESTIONS)                -->
+        <!-- ========================================================= -->
+        <section id="panel-quiz" class="hidden">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-base sm:text-xl font-extrabold text-slate-900">📝 ફોર-સ્ટ્રોક પેટ્રોલ એન્જિન - જ્ઞાન કસોટી (MCQ Quiz)</h2>
+                        <p class="text-xs sm:text-sm text-slate-600">ITI પરીક્ષા પદ્ધતિ મુજબના ૧૦ મહત્વના પ્રશ્નો</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="px-3.5 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-xs sm:text-sm font-extrabold text-blue-800">
+                            સ્કોર: <span id="quiz-score">0</span> / 10
+                        </div>
+                        <button onclick="resetQuiz()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-700">
+                            🔄 ફરી શરૂ કરો
+                        </button>
+                    </div>
+                </div>
+
+                <div id="quiz-container" class="mt-4 space-y-4"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Footer with Creator Credit -->
+    <footer class="bg-white border-t border-slate-200 py-3 px-4 mt-4">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
+            <p class="font-en text-xs sm:text-sm font-bold text-slate-800">
+                Created by: Yuvrajsinh Kosamia | Supervisor Instructor (Mechanic Diesel), ITI Ankleshwar
+            </p>
+            <p class="text-[11px] text-slate-500">
+                4-Stroke Single-Cylinder Petrol Engine Interactive Simulator
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // ENGINE PARTS KNOWLEDGE BASE (GUJARATI + ENGLISH)
+        // =========================================================================
+        const ENGINE_PARTS_DATA = [
+            {
+                id: 'spark_plug',
+                gu: 'સ્પાર્ક પ્લગ',
+                en: 'Spark Plug',
+                mat: 'સિરામિક ઇન્સ્યુલેટર અને નિકલ એલોય',
+                func: 'સિલિન્ડર હેડની ટોચ પર ફિટ થાય છે અને કમ્પ્રેશન સ્ટ્રોકના અંતે તણખો (Spark) આપીને હવા-પેટ્રોલના મિશ્રણનું દહન કરે છે.'
+            },
+            {
+                id: 'camshaft',
+                gu: 'કેમશાફ્ટ',
+                en: 'Camshaft',
+                mat: 'એલોય સ્ટીલ (Alloy Steel)',
+                func: 'તેના કેમ લોબ્સ (Cam Lobes) દ્વારા ઇન્લેટ અને એક્ઝોસ્ટ વાલ્વને યોગ્ય સમયે ખોલે છે. તે ક્રેન્કશાફ્ટ કરતાં અડધી ઝડપે ફરે છે.'
+            },
+            {
+                id: 'valves',
+                gu: 'ઇન્લેટ અને એક્ઝોસ્ટ વાલ્વ',
+                en: 'Inlet & Exhaust Valves',
+                mat: 'સિલિકોન ક્રોમ સ્ટીલ',
+                func: 'ઇન્લેટ વાલ્વ તાજું મિશ્રણ સિલિન્ડરમાં આવવા દે છે, જ્યારે એક્ઝોસ્ટ વાલ્વ બળેલા ધુમાડાને બહાર કાઢે છે.'
+            },
+            {
+                id: 'cylinder_head',
+                gu: 'સિલિન્ડર હેડ',
+                en: 'Cylinder Head',
+                mat: 'એલ્યુમિનિયમ એલોય / કાસ્ટ આયર્ન',
+                func: 'સિલિન્ડર બ્લોકની ઉપરના ભાગને બંધ કરી કમ્બશન ચેમ્બર બનાવે છે અને વાલ્વ તથા સ્પાર્ક પ્લગને ધારણ કરે છે.'
+            },
+            {
+                id: 'cylinder_block',
+                gu: 'સિલિન્ડર બ્લોક',
+                en: 'Cylinder Block',
+                mat: 'ગ્રે કાસ્ટ આયર્ન (Grey Cast Iron)',
+                func: 'એન્જિનનું મુખ્ય માળખું છે, જેની અંદર સિલિન્ડર બોર હોય છે અને બહાર ગરમી દૂર કરવા કુલિંગ ફિન્સ હોય છે.'
+            },
+            {
+                id: 'piston',
+                gu: 'પિસ્ટન અને પિસ્ટન રિંગ્સ',
+                en: 'Piston & Piston Rings',
+                mat: 'એલ્યુમિનિયમ એલોય અને કાસ્ટ આયર્ન',
+                func: 'સિલિન્ડરમાં ઉપર-નીચે ગતિ કરે છે. કમ્પ્રેશન રિંગ્સ ગેસ લીકેજ રોકે છે અને ઓઇલ રિંગ વધારાનું ઓઇલ સાફ કરે છે.'
+            },
+            {
+                id: 'con_rod',
+                gu: 'કનેક્ટિંગ રોડ',
+                en: 'Connecting Rod',
+                mat: 'ફોર્જ્ડ એલોય સ્ટીલ',
+                func: 'ગજન પિન દ્વારા પિસ્ટનને અને ક્રેન્કપિન દ્વારા ક્રેન્કશાફ્ટને જોડે છે તથા સીધી ગતિને ગોળાકાર ગતિમાં ફેરવે છે.'
+            },
+            {
+                id: 'crankshaft',
+                gu: 'ક્રેન્કશાફ્ટ',
+                en: 'Crankshaft',
+                mat: 'ફોર્જ્ડ સ્ટીલ (Forged Steel)',
+                func: 'પિસ્ટનની રેસિપ્રોકેટિંગ ગતિને રોટરી પાવરમાં ફેરવે છે અને આગળ ટ્રાન્સમિશન સુધી પહોંચાડે છે.'
+            },
+            {
+                id: 'flywheel',
+                gu: 'ફ્લાયવ્હીલ',
+                en: 'Flywheel',
+                mat: 'કાસ્ટ આયર્ન (Cast Iron)',
+                func: 'ક્રેન્કશાફ્ટના છેડે લાગેલું ભારે પૈડું છે જે પાવર સ્ટ્રોકની ઊર્જા સંગ્રહીને બાકીના ૩ સ્ટ્રોકમાં એન્જિનની ગતિ જાળવી રાખે છે.'
+            }
+        ];
+
+        // =========================================================================
+        // TAB NAVIGATION MANAGEMENT
+        // =========================================================================
+        let activeTab = 'sim';
+
+        function switchTab(tab) {
+            activeTab = tab;
+            ['sim', 'vtd', '3d', 'quiz'].forEach(t => {
+                const panel = document.getElementById(`panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tab) {
+                    panel.classList.remove('hidden');
+                    btn.className = 'tab-btn px-2 py-2 sm:px-3.5 sm:py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all bg-blue-600 text-white shadow-sm';
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = 'tab-btn px-2 py-2 sm:px-3.5 sm:py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all text-slate-700 hover:bg-white';
+                }
+            });
+
+            if (tab === 'sim') {
+                resize2dCanvas();
+                draw2dEngine();
+            } else if (tab === 'vtd') {
+                resizeVtdCanvas();
+                drawVtdDiagram();
+            } else if (tab === '3d') {
+                if (!threeInitialized) initThreeScene();
+                resizeThreeCanvas();
+            }
+        }
+
+        // =========================================================================
+        // TAB 1: 2D CUTAWAY ENGINE SIMULATION (LARGE + HIGH CONTRAST)
+        // =========================================================================
+        const canvas2d = document.getElementById('engine2dCanvas');
+        const ctx2d = canvas2d.getContext('2d');
+        let simAngle = 0; // 0 to 720 degrees
+        let simPlaying = true;
+        let simRpm = 300;
+        let selected2dPartId = 'piston';
+        let hitRegions2d = [];
+
+        // Flow particles inside intake, cylinder, and exhaust
+        const flowParticles = Array.from({ length: 28 }, (_, i) => ({
+            t: i / 28,
+            offset: (Math.random() - 0.5) * 0.75,
+            size: 2.5 + Math.random() * 2.2
+        }));
+
+        function init2dPartPills() {
+            const container = document.getElementById('part-pills-2d');
+            container.innerHTML = ENGINE_PARTS_DATA.map(p => `
+                <button onclick="select2dPart('${p.id}')" id="pill2d-${p.id}"
+                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition ${p.id === selected2dPartId ? 'bg-blue-600 text-white border-blue-600 shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50'}">
+                    ${p.gu}
+                </button>
+            `).join('');
+            select2dPart(selected2dPartId);
+        }
+
+        function select2dPart(id) {
+            selected2dPartId = id;
+            const part = ENGINE_PARTS_DATA.find(p => p.id === id) || ENGINE_PARTS_DATA[5];
+            document.getElementById('p2d-title').textContent = `${part.gu} (${part.en})`;
+            document.getElementById('p2d-material').textContent = `મટિરિયલ: ${part.mat}`;
+            document.getElementById('p2d-func').textContent = part.func;
+
+            ENGINE_PARTS_DATA.forEach(p => {
+                const el = document.getElementById(`pill2d-${p.id}`);
+                if (el) {
+                    el.className = p.id === id
+                        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold border transition bg-blue-600 text-white border-blue-600 shadow-xs'
+                        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold border transition bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50';
+                }
+            });
+            if (!simPlaying) draw2dEngine();
+        }
+
+        canvas2d.addEventListener('click', (e) => {
+            const rect = canvas2d.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            for (let i = hitRegions2d.length - 1; i >= 0; i--) {
+                const r = hitRegions2d[i];
+                if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
+                    select2dPart(r.id);
+                    break;
+                }
+            }
+        });
+
+        function resize2dCanvas() {
+            const rect = canvas2d.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas2d.width = rect.width * dpr;
+            canvas2d.height = rect.height * dpr;
+            ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function toggleSimPlay() {
+            simPlaying = !simPlaying;
+            const btn = document.getElementById('btn-sim-play');
+            if (simPlaying) {
+                btn.innerHTML = '⏸ થોભાવો (Pause)';
+                btn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+            } else {
+                btn.innerHTML = '▶ ચાલુ કરો (Play)';
+                btn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+            }
+        }
+
+        function stepSimAngle(deg) {
+            simPlaying = false;
+            const btn = document.getElementById('btn-sim-play');
+            btn.innerHTML = '▶ ચાલુ કરો (Play)';
+            btn.className = 'flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+            simAngle = (simAngle + deg) % 720;
+            update2dTelemetry();
+            draw2dEngine();
+        }
+
+        function jumpToStroke(strokeIdx) {
+            simAngle = strokeIdx * 180 + 25;
+            update2dTelemetry();
+            draw2dEngine();
+        }
+
+        function jumpNextStroke() {
+            const currentStroke = Math.floor(simAngle / 180);
+            const nextStroke = (currentStroke + 1) % 4;
+            jumpToStroke(nextStroke);
+        }
+
+        function updateSimRpm(val) {
+            simRpm = Number(val);
+            document.getElementById('sim-rpm-label').textContent = simRpm;
+        }
+
+        function getValveLifts(angle720) {
+            // Smooth sinusoidal lift during Intake (0..180) and Exhaust (540..720)
+            let inletLift = 0;
+            let exhaustLift = 0;
+            if (angle720 >= 0 && angle720 <= 185) {
+                inletLift = Math.sin((angle720 / 185) * Math.PI);
+            }
+            if (angle720 >= 535 && angle720 <= 720) {
+                exhaustLift = Math.sin(((angle720 - 535) / 185) * Math.PI);
+            }
+            return { inletLift: Math.max(0, inletLift), exhaustLift: Math.max(0, exhaustLift) };
+        }
+
+        function update2dTelemetry() {
+            const a = Math.floor(simAngle) % 720;
+            const strokeIdx = Math.floor(a / 180);
+            const { inletLift, exhaustLift } = getValveLifts(a);
+
+            const card = document.getElementById('stroke-card');
+            const nameGu = document.getElementById('stroke-name-gu');
+            const nameEn = document.getElementById('stroke-name-en');
+            const descGu = document.getElementById('stroke-desc-gu');
+            const telePiston = document.getElementById('tele-piston');
+            const teleCharge = document.getElementById('tele-charge');
+
+            if (strokeIdx === 0) {
+                card.className = 'rounded-xl p-2.5 sm:p-4 border-2 border-blue-500 bg-blue-50 transition-colors duration-200';
+                nameGu.className = 'text-base sm:text-2xl font-extrabold text-blue-700 leading-snug mt-0.5';
+                nameGu.textContent = '૧. સક્શન સ્ટ્રોક';
+                nameEn.className = 'font-en text-[11px] sm:text-sm font-bold text-blue-600';
+                nameEn.textContent = 'Suction / Intake Stroke';
+                descGu.textContent = 'ઇન્લેટ વાલ્વ ખુલે છે, પિસ્ટન TDC થી BDC તરફ નીચે જાય છે અને હવા-પેટ્રોલનું મિશ્રણ સિલિન્ડરમાં ખેંચાય છે.';
+                telePiston.textContent = 'TDC → BDC (નીચે)';
+                teleCharge.textContent = 'હવા + પેટ્રોલ મિશ્રણ (ઠંડુ)';
+                teleCharge.className = 'text-[11px] sm:text-xs font-bold text-blue-700';
+            } else if (strokeIdx === 1) {
+                card.className = 'rounded-xl p-2.5 sm:p-4 border-2 border-amber-500 bg-amber-50 transition-colors duration-200';
+                nameGu.className = 'text-base sm:text-2xl font-extrabold text-amber-700 leading-snug mt-0.5';
+                nameGu.textContent = '૨. કમ્પ્રેશન સ્ટ્રોક';
+                nameEn.className = 'font-en text-[11px] sm:text-sm font-bold text-amber-600';
+                nameEn.textContent = 'Compression Stroke';
+                descGu.textContent = 'બંને વાલ્વ બંધ રહે છે. પિસ્ટન BDC થી TDC તરફ ઉપર જઈને મિશ્રણને દબાવીને ગરમ કરે છે.';
+                telePiston.textContent = 'BDC → TDC (ઉપર)';
+                teleCharge.textContent = 'દબાયેલું ગરમ મિશ્રણ';
+                teleCharge.className = 'text-[11px] sm:text-xs font-bold text-amber-700';
+            } else if (strokeIdx === 2) {
+                card.className = 'rounded-xl p-2.5 sm:p-4 border-2 border-orange-500 bg-orange-50 transition-colors duration-200';
+                nameGu.className = 'text-base sm:text-2xl font-extrabold text-orange-700 leading-snug mt-0.5';
+                nameGu.textContent = '૩. પાવર સ્ટ્રોક';
+                nameEn.className = 'font-en text-[11px] sm:text-sm font-bold text-orange-600';
+                nameEn.textContent = 'Power / Expansion Stroke';
+                descGu.textContent = 'TDC પર સ્પાર્ક પ્લગ તણખો આપે છે. મિશ્રણ સળગવાથી ઊંચા દબાણે પિસ્ટન BDC તરફ ધકેલાય છે.';
+                telePiston.textContent = 'TDC → BDC (નીચે)';
+                teleCharge.textContent = 'સળગતા ગેસ (પાવર)';
+                teleCharge.className = 'text-[11px] sm:text-xs font-bold text-orange-700';
+            } else {
+                card.className = 'rounded-xl p-2.5 sm:p-4 border-2 border-slate-500 bg-slate-100 transition-colors duration-200';
+                nameGu.className = 'text-base sm:text-2xl font-extrabold text-slate-800 leading-snug mt-0.5';
+                nameGu.textContent = '૪. એક્ઝોસ્ટ સ્ટ્રોક';
+                nameEn.className = 'font-en text-[11px] sm:text-sm font-bold text-slate-600';
+                nameEn.textContent = 'Exhaust Stroke';
+                descGu.textContent = 'એક્ઝોસ્ટ વાલ્વ ખુલે છે, પિસ્ટન BDC થી TDC તરફ ઉપર જઈને બળેલા ધુમાડા બહાર કાઢે છે.';
+                telePiston.textContent = 'BDC → TDC (ઉપર)';
+                teleCharge.textContent = 'બળેલો ધુમાડો (Exhaust)';
+                teleCharge.className = 'text-[11px] sm:text-xs font-bold text-slate-700';
+            }
+
+            const inEl = document.getElementById('tele-inlet');
+            if (inletLift > 0.08) {
+                inEl.textContent = 'ખુલ્લો (OPEN)';
+                inEl.className = 'inline-block px-1.5 py-0.5 rounded text-[11px] sm:text-xs font-extrabold bg-emerald-100 text-emerald-800 w-fit';
+            } else {
+                inEl.textContent = 'બંધ (CLOSED)';
+                inEl.className = 'inline-block px-1.5 py-0.5 rounded text-[11px] sm:text-xs font-extrabold bg-slate-200 text-slate-700 w-fit';
+            }
+
+            const exEl = document.getElementById('tele-exhaust');
+            if (exhaustLift > 0.08) {
+                exEl.textContent = 'ખુલ્લો (OPEN)';
+                exEl.className = 'inline-block px-1.5 py-0.5 rounded text-[11px] sm:text-xs font-extrabold bg-rose-100 text-rose-800 w-fit';
+            } else {
+                exEl.textContent = 'બંધ (CLOSED)';
+                exEl.className = 'inline-block px-1.5 py-0.5 rounded text-[11px] sm:text-xs font-extrabold bg-slate-200 text-slate-700 w-fit';
+            }
+
+            document.getElementById('tele-angle').textContent = `${a}° / 720°`;
+        }
+
+        function draw2dEngine() {
+            const rect = canvas2d.getBoundingClientRect();
+            const W = rect.width;
+            const H = rect.height;
+            if (W === 0 || H === 0) return;
+
+            ctx2d.clearRect(0, 0, W, H);
+            hitRegions2d = [];
+
+            // Responsive scaling so entire engine fits tall & prominent
+            const scale = Math.min(W / 290, H / 470);
+            const cx = W * 0.52;
+
+            // Key vertical coordinates in local design space (height ~460)
+            const topOffset = (H - 455 * scale) * 0.5;
+            const yCam = topOffset + 42 * scale;
+            const yHeadTop = topOffset + 78 * scale;
+            const yChamberTop = topOffset + 132 * scale;
+            const crankR = 46 * scale;
+            const conRodL = 128 * scale;
+            const yCrank = topOffset + 365 * scale;
+
+            const boreW = 114 * scale;
+            const boreHalf = boreW / 2;
+            const pistonH = 58 * scale;
+            const wristOffset = 26 * scale; // distance from piston crown to wrist pin
+
+            // Slider-crank kinematics
+            const theta = (simAngle * Math.PI) / 180;
+            const crankPinX = cx + Math.sin(theta) * crankR;
+            const crankPinY = yCrank - Math.cos(theta) * crankR;
+            const dx = crankPinX - cx;
+            const dy = Math.sqrt(Math.max(1, conRodL * conRodL - dx * dx));
+            const wristY = crankPinY - dy;
+            const pistonCrownY = wristY - wristOffset;
+
+            const yTdcCrown = (yCrank - crankR - conRodL) - wristOffset;
+            const yBdcCrown = (yCrank + crankR - conRodL) - wristOffset;
+
+            const strokeIdx = Math.floor((simAngle % 720) / 180);
+            const strokeProgress = ((simAngle % 180) / 180);
+            const { inletLift, exhaustLift } = getValveLifts(simAngle % 720);
+
+            const isSelected = (id) => selected2dPartId === id;
+
+            // 1. Flywheel (Behind Crankcase)
+            const fwRadius = 76 * scale;
+            ctx2d.save();
+            ctx2d.translate(cx, yCrank);
+            ctx2d.rotate(theta);
+            ctx2d.beginPath();
+            ctx2d.arc(0, 0, fwRadius, 0, Math.PI * 2);
+            ctx2d.fillStyle = isSelected('flywheel') ? '#dbeafe' : '#cbd5e1';
+            ctx2d.fill();
+            ctx2d.lineWidth = 3 * scale;
+            ctx2d.strokeStyle = isSelected('flywheel') ? '#2563eb' : '#475569';
+            ctx2d.stroke();
+
+            // Flywheel spokes & timing mark
+            ctx2d.strokeStyle = '#64748b';
+            ctx2d.lineWidth = 2 * scale;
+            for (let k = 0; k < 4; k++) {
+                const a = (k * Math.PI) / 2;
+                ctx2d.beginPath();
+                ctx2d.moveTo(Math.cos(a) * 18 * scale, Math.sin(a) * 18 * scale);
+                ctx2d.lineTo(Math.cos(a) * (fwRadius - 8 * scale), Math.sin(a) * (fwRadius - 8 * scale));
+                ctx2d.stroke();
+            }
+            // Red TDC timing dot on flywheel rim
+            ctx2d.beginPath();
+            ctx2d.arc(0, -fwRadius + 7 * scale, 4.5 * scale, 0, Math.PI * 2);
+            ctx2d.fillStyle = '#ef4444';
+            ctx2d.fill();
+            ctx2d.restore();
+            hitRegions2d.push({ id: 'flywheel', x: cx - fwRadius, y: yCrank - fwRadius, w: fwRadius * 2, h: fwRadius * 2 });
+
+            // 2. Combustion Chamber Gas Fill & Dynamic Particles
+            const gasTop = yChamberTop;
+            const gasBottom = pistonCrownY;
+            const gasH = Math.max(4, gasBottom - gasTop);
+
+            let gasColor = 'rgba(56, 189, 248, 0.35)';
+            if (strokeIdx === 0) {
+                gasColor = 'rgba(56, 189, 248, 0.38)';
+            } else if (strokeIdx === 1) {
+                const alpha = 0.35 + strokeProgress * 0.45;
+                gasColor = `rgba(245, 158, 11, ${alpha.toFixed(2)})`;
+            } else if (strokeIdx === 2) {
+                const alpha = 0.85 - strokeProgress * 0.45;
+                gasColor = `rgba(249, 115, 22, ${alpha.toFixed(2)})`;
+            } else {
+                gasColor = 'rgba(148, 163, 184, 0.48)';
+            }
+
+            ctx2d.fillStyle = gasColor;
+            ctx2d.fillRect(cx - boreHalf, gasTop, boreW, gasH);
+
+            // Animated Flow Particles
+            flowParticles.forEach(pt => {
+                if (strokeIdx === 0) {
+                    // Suction: enter from left intake port into cylinder
+                    const prog = (pt.t + strokeProgress * 1.5) % 1;
+                    let px, py;
+                    if (prog < 0.35) {
+                        const sub = prog / 0.35;
+                        px = cx - boreHalf - 34 * scale + sub * (34 * scale + 14 * scale);
+                        py = yChamberTop - 16 * scale + sub * 20 * scale;
+                    } else {
+                        const sub = (prog - 0.35) / 0.65;
+                        px = cx + pt.offset * (boreHalf * 0.8);
+                        py = yChamberTop + 6 * scale + sub * Math.max(8, gasH - 12 * scale);
+                    }
+                    ctx2d.beginPath();
+                    ctx2d.arc(px, py, pt.size * scale, 0, Math.PI * 2);
+                    ctx2d.fillStyle = '#0284c7';
+                    ctx2d.fill();
+                } else if (strokeIdx === 1) {
+                    // Compression dots getting denser
+                    const px = cx + pt.offset * (boreHalf * 0.82);
+                    const py = gasTop + 5 * scale + pt.t * Math.max(6, gasH - 10 * scale);
+                    ctx2d.beginPath();
+                    ctx2d.arc(px, py, pt.size * scale, 0, Math.PI * 2);
+                    ctx2d.fillStyle = '#b45309';
+                    ctx2d.fill();
+                } else if (strokeIdx === 2) {
+                    // Power expansion glow dots
+                    const px = cx + pt.offset * (boreHalf * 0.82);
+                    const py = gasTop + 5 * scale + pt.t * Math.max(6, gasH - 10 * scale);
+                    ctx2d.beginPath();
+                    ctx2d.arc(px, py, (pt.size + 0.6) * scale, 0, Math.PI * 2);
+                    ctx2d.fillStyle = strokeProgress < 0.3 ? '#fef08a' : '#ea580c';
+                    ctx2d.fill();
+                } else {
+                    // Exhaust smoke exiting right port
+                    const prog = (pt.t + strokeProgress * 1.5) % 1;
+                    let px, py;
+                    if (prog < 0.65) {
+                        const sub = prog / 0.65;
+                        px = cx + pt.offset * (boreHalf * 0.75);
+                        py = gasBottom - 6 * scale - sub * Math.max(8, gasH - 10 * scale);
+                    } else {
+                        const sub = (prog - 0.65) / 0.35;
+                        px = cx + 18 * scale + sub * (boreHalf + 24 * scale);
+                        py = yChamberTop + 4 * scale - sub * 20 * scale;
+                    }
+                    ctx2d.beginPath();
+                    ctx2d.arc(px, py, pt.size * scale, 0, Math.PI * 2);
+                    ctx2d.fillStyle = '#475569';
+                    ctx2d.fill();
+                }
+            });
+
+            // 3. Cylinder Block Walls & Cooling Fins
+            const wallThick = 15 * scale;
+            const cylBottomY = yBdcCrown + pistonH + 8 * scale;
+            ctx2d.fillStyle = isSelected('cylinder_block') ? '#93c5fd' : '#64748b';
+            ctx2d.strokeStyle = isSelected('cylinder_block') ? '#1d4ed8' : '#334155';
+            ctx2d.lineWidth = 2 * scale;
+
+            // Left & Right Cylinder Walls
+            ctx2d.fillRect(cx - boreHalf - wallThick, yChamberTop, wallThick, cylBottomY - yChamberTop);
+            ctx2d.strokeRect(cx - boreHalf - wallThick, yChamberTop, wallThick, cylBottomY - yChamberTop);
+            ctx2d.fillRect(cx + boreHalf, yChamberTop, wallThick, cylBottomY - yChamberTop);
+            ctx2d.strokeRect(cx + boreHalf, yChamberTop, wallThick, cylBottomY - yChamberTop);
+
+            // Air-Cooling Fins
+            for (let fy = yChamberTop + 14 * scale; fy < cylBottomY - 12 * scale; fy += 18 * scale) {
+                ctx2d.fillRect(cx - boreHalf - wallThick - 12 * scale, fy, 12 * scale, 5 * scale);
+                ctx2d.fillRect(cx + boreHalf + wallThick, fy, 12 * scale, 5 * scale);
+            }
+            hitRegions2d.push({ id: 'cylinder_block', x: cx - boreHalf - wallThick - 12 * scale, y: yChamberTop, w: wallThick + 12 * scale, h: cylBottomY - yChamberTop });
+            hitRegions2d.push({ id: 'cylinder_block', x: cx + boreHalf, y: yChamberTop, w: wallThick + 12 * scale, h: cylBottomY - yChamberTop });
+
+            // TDC & BDC Dashed Reference Markers
+            ctx2d.save();
+            ctx2d.setLineDash([4, 3]);
+            ctx2d.strokeStyle = '#dc2626';
+            ctx2d.lineWidth = 1.2 * scale;
+            ctx2d.beginPath();
+            ctx2d.moveTo(cx - boreHalf, yTdcCrown);
+            ctx2d.lineTo(cx + boreHalf + 26 * scale, yTdcCrown);
+            ctx2d.stroke();
+
+            ctx2d.strokeStyle = '#2563eb';
+            ctx2d.beginPath();
+            ctx2d.moveTo(cx - boreHalf, yBdcCrown);
+            ctx2d.lineTo(cx + boreHalf + 26 * scale, yBdcCrown);
+            ctx2d.stroke();
+            ctx2d.restore();
+
+            ctx2d.font = `bold ${Math.round(10 * scale)}px Inter, sans-serif`;
+            ctx2d.fillStyle = '#dc2626';
+            ctx2d.fillText('TDC', cx + boreHalf + 29 * scale, yTdcCrown + 3 * scale);
+            ctx2d.fillStyle = '#2563eb';
+            ctx2d.fillText('BDC', cx + boreHalf + 29 * scale, yBdcCrown + 3 * scale);
+
+            // 4. Cylinder Head with Intake (Left) and Exhaust (Right) Ports
+            ctx2d.fillStyle = isSelected('cylinder_head') ? '#bfdbfe' : '#94a3b8';
+            ctx2d.strokeStyle = isSelected('cylinder_head') ? '#1d4ed8' : '#334155';
+            ctx2d.lineWidth = 2 * scale;
+            const headLeft = cx - boreHalf - wallThick - 16 * scale;
+            const headW = (boreHalf + wallThick + 16 * scale) * 2;
+            const headH = yChamberTop - yHeadTop;
+            ctx2d.fillRect(headLeft, yHeadTop, headW, headH);
+            ctx2d.strokeRect(headLeft, yHeadTop, headW, headH);
+
+            // Intake Port Passage (Left - Sky Blue)
+            ctx2d.fillStyle = '#e0f2fe';
+            ctx2d.beginPath();
+            ctx2d.moveTo(headLeft, yHeadTop + 16 * scale);
+            ctx2d.lineTo(cx - 26 * scale, yHeadTop + 16 * scale);
+            ctx2d.lineTo(cx - 26 * scale, yChamberTop + 1);
+            ctx2d.lineTo(cx - 42 * scale, yChamberTop + 1);
+            ctx2d.lineTo(cx - 42 * scale, yHeadTop + 34 * scale);
+            ctx2d.lineTo(headLeft, yHeadTop + 34 * scale);
+            ctx2d.closePath();
+            ctx2d.fill();
+
+            // Exhaust Port Passage (Right - Slate Light)
+            ctx2d.fillStyle = '#f1f5f9';
+            ctx2d.beginPath();
+            ctx2d.moveTo(headLeft + headW, yHeadTop + 16 * scale);
+            ctx2d.lineTo(cx + 26 * scale, yHeadTop + 16 * scale);
+            ctx2d.lineTo(cx + 26 * scale, yChamberTop + 1);
+            ctx2d.lineTo(cx + 42 * scale, yChamberTop + 1);
+            ctx2d.lineTo(cx + 42 * scale, yHeadTop + 34 * scale);
+            ctx2d.lineTo(headLeft + headW, yHeadTop + 34 * scale);
+            ctx2d.closePath();
+            ctx2d.fill();
+
+            hitRegions2d.push({ id: 'cylinder_head', x: headLeft, y: yHeadTop, w: headW, h: headH });
+
+            // 5. Inlet & Exhaust Valves + Springs
+            function drawValve(vx, lift, colorHighlight) {
+                const drop = lift * 13 * scale;
+                const stemTop = yCam + 12 * scale + drop;
+                const headY = yChamberTop + drop;
+
+                // Valve Spring
+                ctx2d.strokeStyle = '#334155';
+                ctx2d.lineWidth = 2 * scale;
+                const springTop = yCam + 16 * scale + drop;
+                const springBot = yHeadTop;
+                const coils = 5;
+                ctx2d.beginPath();
+                for (let c = 0; c <= coils; c++) {
+                    const sy = springTop + ((springBot - springTop) * c) / coils;
+                    const sx = vx + (c % 2 === 0 ? -7 * scale : 7 * scale);
+                    if (c === 0) ctx2d.moveTo(vx, sy);
+                    else ctx2d.lineTo(sx, sy);
+                }
+                ctx2d.stroke();
+
+                // Valve Stem & Tulip Head
+                ctx2d.fillStyle = isSelected('valves') ? '#2563eb' : colorHighlight;
+                ctx2d.fillRect(vx - 2.5 * scale, stemTop, 5 * scale, headY - stemTop);
+                ctx2d.beginPath();
+                ctx2d.moveTo(vx - 14 * scale, headY + 4 * scale);
+                ctx2d.lineTo(vx + 14 * scale, headY + 4 * scale);
+                ctx2d.lineTo(vx + 5 * scale, headY - 3 * scale);
+                ctx2d.lineTo(vx - 5 * scale, headY - 3 * scale);
+                ctx2d.closePath();
+                ctx2d.fill();
+            }
+
+            drawValve(cx - 34 * scale, inletLift, '#0284c7');
+            drawValve(cx + 34 * scale, exhaustLift, '#475569');
+            hitRegions2d.push({ id: 'valves', x: cx - 48 * scale, y: yCam + 10 * scale, w: 96 * scale, h: yChamberTop - yCam });
+
+            // 6. Overhead Camshaft & Rotating Cam Lobes (Half Engine Speed)
+            const camTheta = theta * 0.5;
+            function drawCam(camX, phaseOffset) {
+                ctx2d.save();
+                ctx2d.translate(camX, yCam);
+                ctx2d.rotate(camTheta + phaseOffset);
+                ctx2d.beginPath();
+                ctx2d.arc(0, 0, 11 * scale, 0, Math.PI * 2);
+                ctx2d.moveTo(-10 * scale, 0);
+                ctx2d.lineTo(0, 21 * scale);
+                ctx2d.lineTo(10 * scale, 0);
+                ctx2d.closePath();
+                ctx2d.fillStyle = isSelected('camshaft') ? '#2563eb' : '#475569';
+                ctx2d.fill();
+                ctx2d.beginPath();
+                ctx2d.arc(0, 0, 4 * scale, 0, Math.PI * 2);
+                ctx2d.fillStyle = '#f8fafc';
+                ctx2d.fill();
+                ctx2d.restore();
+            }
+            drawCam(cx - 34 * scale, -Math.PI * 0.25);
+            drawCam(cx + 34 * scale, Math.PI * 0.75);
+            hitRegions2d.push({ id: 'camshaft', x: cx - 50 * scale, y: yCam - 18 * scale, w: 100 * scale, h: 36 * scale });
+
+            // 7. Spark Plug & Ignition Flash at 360° TDC
+            const spX = cx;
+            // Ceramic Insulator
+            ctx2d.fillStyle = '#ffffff';
+            ctx2d.strokeStyle = isSelected('spark_plug') ? '#2563eb' : '#64748b';
+            ctx2d.lineWidth = 1.8 * scale;
+            ctx2d.fillRect(spX - 6 * scale, yHeadTop - 26 * scale, 12 * scale, 26 * scale);
+            ctx2d.strokeRect(spX - 6 * scale, yHeadTop - 26 * scale, 12 * scale, 26 * scale);
+            // Hex Body
+            ctx2d.fillStyle = isSelected('spark_plug') ? '#3b82f6' : '#475569';
+            ctx2d.fillRect(spX - 8 * scale, yHeadTop, 16 * scale, yChamberTop - yHeadTop);
+            // Tip
+            ctx2d.fillStyle = '#d97706';
+            ctx2d.fillRect(spX - 2 * scale, yChamberTop, 4 * scale, 7 * scale);
+            hitRegions2d.push({ id: 'spark_plug', x: spX - 12 * scale, y: yHeadTop - 28 * scale, w: 24 * scale, h: (yChamberTop - yHeadTop) + 36 * scale });
+
+            // Bright Electric Spark Burst around 350°..380°
+            const a720 = simAngle % 720;
+            if (a720 >= 350 && a720 <= 385) {
+                const sparkIntensity = 1 - Math.abs(a720 - 365) / 20;
+                ctx2d.save();
+                ctx2d.translate(spX, yChamberTop + 10 * scale);
+                ctx2d.beginPath();
+                const spikes = 8;
+                for (let s = 0; s < spikes * 2; s++) {
+                    const r = (s % 2 === 0 ? 18 : 7) * scale * Math.max(0.5, sparkIntensity);
+                    const ang = (s * Math.PI) / spikes;
+                    if (s === 0) ctx2d.moveTo(Math.cos(ang) * r, Math.sin(ang) * r);
+                    else ctx2d.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+                }
+                ctx2d.closePath();
+                ctx2d.fillStyle = '#fef08a';
+                ctx2d.fill();
+                ctx2d.strokeStyle = '#ef4444';
+                ctx2d.lineWidth = 2 * scale;
+                ctx2d.stroke();
+                ctx2d.restore();
+            }
+
+            // 8. Piston & 3 Piston Rings
+            const pLeft = cx - boreHalf + 2 * scale;
+            const pW = boreW - 4 * scale;
+            ctx2d.fillStyle = isSelected('piston') ? '#93c5fd' : '#e2e8f0';
+            ctx2d.strokeStyle = isSelected('piston') ? '#1d4ed8' : '#334155';
+            ctx2d.lineWidth = 2 * scale;
+            ctx2d.beginPath();
+            ctx2d.roundRect(pLeft, pistonCrownY, pW, pistonH, 4 * scale);
+            ctx2d.fill();
+            ctx2d.stroke();
+
+            // 3 Piston Rings
+            ctx2d.fillStyle = '#1e293b';
+            for (let r = 0; r < 3; r++) {
+                const ry = pistonCrownY + (8 + r * 6) * scale;
+                ctx2d.fillRect(pLeft - 1 * scale, ry, pW + 2 * scale, 2.5 * scale);
+            }
+            hitRegions2d.push({ id: 'piston', x: pLeft, y: pistonCrownY, w: pW, h: pistonH });
+
+            // 9. Connecting Rod (I-Beam)
+            ctx2d.save();
+            ctx2d.strokeStyle = isSelected('con_rod') ? '#2563eb' : '#475569';
+            ctx2d.lineWidth = 11 * scale;
+            ctx2d.lineCap = 'round';
+            ctx2d.beginPath();
+            ctx2d.moveTo(cx, wristY);
+            ctx2d.lineTo(crankPinX, crankPinY);
+            ctx2d.stroke();
+
+            ctx2d.strokeStyle = '#cbd5e1';
+            ctx2d.lineWidth = 4 * scale;
+            ctx2d.beginPath();
+            ctx2d.moveTo(cx, wristY);
+            ctx2d.lineTo(crankPinX, crankPinY);
+            ctx2d.stroke();
+            ctx2d.restore();
+
+            // Gudgeon Pin (Wrist Pin)
+            ctx2d.beginPath();
+            ctx2d.arc(cx, wristY, 7 * scale, 0, Math.PI * 2);
+            ctx2d.fillStyle = '#334155';
+            ctx2d.fill();
+            hitRegions2d.push({
+                id: 'con_rod',
+                x: Math.min(cx, crankPinX) - 14 * scale,
+                y: wristY,
+                w: Math.abs(crankPinX - cx) + 28 * scale,
+                h: crankPinY - wristY
+            });
+
+            // 10. Crankshaft Web & Crankpin
+            ctx2d.save();
+            ctx2d.strokeStyle = isSelected('crankshaft') ? '#2563eb' : '#1e293b';
+            ctx2d.lineWidth = 18 * scale;
+            ctx2d.lineCap = 'round';
+            ctx2d.beginPath();
+            ctx2d.moveTo(cx, yCrank);
+            ctx2d.lineTo(crankPinX, crankPinY);
+            ctx2d.stroke();
+
+            // Crankpin
+            ctx2d.beginPath();
+            ctx2d.arc(crankPinX, crankPinY, 8 * scale, 0, Math.PI * 2);
+            ctx2d.fillStyle = '#f59e0b';
+            ctx2d.fill();
+
+            // Main Crankshaft Journal
+            ctx2d.beginPath();
+            ctx2d.arc(cx, yCrank, 11 * scale, 0, Math.PI * 2);
+            ctx2d.fillStyle = '#f8fafc';
+            ctx2d.fill();
+            ctx2d.lineWidth = 3 * scale;
+            ctx2d.strokeStyle = '#0f172a';
+            ctx2d.stroke();
+            ctx2d.restore();
+            hitRegions2d.push({ id: 'crankshaft', x: cx - 26 * scale, y: yCrank - 26 * scale, w: 52 * scale, h: 52 * scale });
+        }
+
+        // =========================================================================
+        // TAB 2: VALVE TIMING DIAGRAM (IDEAL & ACTUAL VTD)
+        // =========================================================================
+        const vtdCanvas = document.getElementById('vtdCanvas');
+        const vtdCtx = vtdCanvas.getContext('2d');
+        let vtdMode = 'ideal'; // 'ideal' or 'actual'
+        let vtdAngle = 0; // 0 to 720
+        let vtdPlaying = false;
+
+        function resizeVtdCanvas() {
+            const rect = vtdCanvas.getBoundingClientRect();
+            if (rect.width === 0 || rect.height === 0) return;
+            const dpr = window.devicePixelRatio || 1;
+            vtdCanvas.width = rect.width * dpr;
+            vtdCanvas.height = rect.height * dpr;
+            vtdCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function setVtdMode(mode) {
+            vtdMode = mode;
+            const btnIdeal = document.getElementById('btn-vtd-ideal');
+            const btnActual = document.getElementById('btn-vtd-actual');
+            if (mode === 'ideal') {
+                btnIdeal.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-blue-600 text-white shadow-sm transition';
+                btnActual.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-white transition';
+            } else {
+                btnActual.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold bg-blue-600 text-white shadow-sm transition';
+                btnIdeal.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-white transition';
+            }
+            renderVtdTable();
+            updateVtdReadout();
+            drawVtdDiagram();
+        }
+
+        function renderVtdTable() {
+            const box = document.getElementById('vtd-timing-table');
+            if (vtdMode === 'ideal') {
+                box.innerHTML = `
+                    <div class="font-extrabold text-slate-800 border-b border-slate-200 pb-1">આઈડિયલ વાલ્વ ટાઈમિંગ (સૈદ્ધાંતિક):</div>
+                    <div class="flex justify-between"><span class="text-blue-700 font-bold">IVO (ઇન્લેટ વાલ્વ ખુલે):</span><span>TDC (0°) પર</span></div>
+                    <div class="flex justify-between"><span class="text-blue-700 font-bold">IVC (ઇન્લેટ વાલ્વ બંધ):</span><span>BDC (180°) પર</span></div>
+                    <div class="flex justify-between"><span class="text-orange-600 font-bold">IGN (સ્પાર્ક / ઇગ્નીશન):</span><span>TDC (360°) પર</span></div>
+                    <div class="flex justify-between"><span class="text-slate-700 font-bold">EVO (એક્ઝોસ્ટ વાલ્વ ખુલે):</span><span>BDC (540°) પર</span></div>
+                    <div class="flex justify-between"><span class="text-slate-700 font-bold">EVC (એક્ઝોસ્ટ વાલ્વ બંધ):</span><span>TDC (720°) પર</span></div>
+                `;
+            } else {
+                box.innerHTML = `
+                    <div class="font-extrabold text-slate-800 border-b border-slate-200 pb-1">એક્ચ્યુઅલ વાલ્વ ટાઈમિંગ (વાસ્તવિક):</div>
+                    <div class="flex justify-between"><span class="text-blue-700 font-bold">IVO (ઇન્લેટ વાલ્વ ખુલે):</span><span>10° bTDC (TDC પહેલાં)</span></div>
+                    <div class="flex justify-between"><span class="text-blue-700 font-bold">IVC (ઇન્લેટ વાલ્વ બંધ):</span><span>35° aBDC (BDC પછી)</span></div>
+                    <div class="flex justify-between"><span class="text-orange-600 font-bold">IGN (સ્પાર્ક / ઇગ્નીશન):</span><span>15° bTDC (TDC પહેલાં)</span></div>
+                    <div class="flex justify-between"><span class="text-slate-700 font-bold">EVO (એક્ઝોસ્ટ વાલ્વ ખુલે):</span><span>45° bBDC (BDC પહેલાં)</span></div>
+                    <div class="flex justify-between"><span class="text-slate-700 font-bold">EVC (એક્ઝોસ્ટ વાલ્વ બંધ):</span><span>10° aTDC (TDC પછી)</span></div>
+                    <div class="flex justify-between bg-purple-50 px-1.5 py-0.5 rounded"><span class="text-purple-800 font-extrabold">વાલ્વ ઓવરલેપ (Overlap):</span><span class="font-bold text-purple-800">20° (10° + 10°)</span></div>
+                `;
+            }
+        }
+
+        function toggleVtdPlay() {
+            vtdPlaying = !vtdPlaying;
+            const btn = document.getElementById('btn-vtd-play');
+            if (vtdPlaying) {
+                btn.innerHTML = '⏸ થોભાવો (Stop)';
+                btn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+            } else {
+                btn.innerHTML = '▶ શરૂ કરો (Start)';
+                btn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+            }
+        }
+
+        function stepVtd(deg) {
+            vtdPlaying = false;
+            const btn = document.getElementById('btn-vtd-play');
+            btn.innerHTML = '▶ શરૂ કરો (Start)';
+            btn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+            vtdAngle = (vtdAngle + deg) % 720;
+            updateVtdReadout();
+            drawVtdDiagram();
+        }
+
+        function resetVtd() {
+            vtdPlaying = false;
+            vtdAngle = 0;
+            const btn = document.getElementById('btn-vtd-play');
+            btn.innerHTML = '▶ શરૂ કરો (Start)';
+            btn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition';
+            updateVtdReadout();
+            drawVtdDiagram();
+        }
+
+        function updateVtdReadout() {
+            const a = Math.floor(vtdAngle) % 720;
+            document.getElementById('vtd-angle-readout').textContent = `${a}° / 720°`;
+            const statusEl = document.getElementById('vtd-event-status');
+            if (vtdMode === 'ideal') {
+                if (a < 180) statusEl.textContent = '૧. સક્શન સ્ટ્રોક (0° થી 180°): ઇન્લેટ વાલ્વ ખુલ્લો છે.';
+                else if (a < 360) statusEl.textContent = '૨. કમ્પ્રેશન સ્ટ્રોક (180° થી 360°): બંને વાલ્વ બંધ છે.';
+                else if (a < 540) statusEl.textContent = '૩. પાવર સ્ટ્રોક (360° થી 540°): TDC પર સ્પાર્ક પછી દહન થાય છે.';
+                else statusEl.textContent = '૪. એક્ઝોસ્ટ સ્ટ્રોક (540° થી 720°): એક્ઝોસ્ટ વાલ્વ ખુલ્લો છે.';
+            } else {
+                if (a >= 710 || a <= 10) statusEl.textContent = '⚡ વાલ્વ ઓવરલેપ (Valve Overlap - 20°): ઇન્લેટ અને એક્ઝોસ્ટ બંને વાલ્વ એકસાથે ખુલ્લા છે!';
+                else if (a < 215) statusEl.textContent = '૧. સક્શન (10° bTDC થી 35° aBDC = 225°): વધુ મિશ્રણ ભરવા ઇન્લેટ વાલ્વ મોડો બંધ થાય છે.';
+                else if (a < 345) statusEl.textContent = '૨. કમ્પ્રેશન (35° aBDC થી 15° bTDC): મિશ્રણ દબાય છે.';
+                else if (a < 495) statusEl.textContent = '૩. પાવર (15° bTDC પર સ્પાર્ક થી 45° bBDC): દહન અને વિસ્તરણ થાય છે.';
+                else statusEl.textContent = '૪. એક્ઝોસ્ટ (45° bBDC થી 10° aTDC = 235°): ધુમાડો સરળતાથી બહાર નીકળે છે.';
+            }
+        }
+
+        function drawVtdDiagram() {
+            const rect = vtdCanvas.getBoundingClientRect();
+            const W = rect.width;
+            const H = rect.height;
+            if (W === 0 || H === 0) return;
+
+            vtdCtx.clearRect(0, 0, W, H);
+            const cx = W / 2;
+            const cy = H / 2;
+            const maxR = Math.min(W, H) * 0.36;
+
+            // Vertical TDC - BDC Center Axis
+            vtdCtx.save();
+            vtdCtx.setLineDash([5, 4]);
+            vtdCtx.strokeStyle = '#94a3b8';
+            vtdCtx.lineWidth = 1.5;
+            vtdCtx.beginPath();
+            vtdCtx.moveTo(cx, cy - maxR - 26);
+            vtdCtx.lineTo(cx, cy + maxR + 26);
+            vtdCtx.stroke();
+            vtdCtx.restore();
+
+            // TDC & BDC Labels
+            vtdCtx.font = 'bold 13px Inter, sans-serif';
+            vtdCtx.textAlign = 'center';
+            vtdCtx.fillStyle = '#dc2626';
+            vtdCtx.fillText('TDC (0° / 360° / 720°)', cx, cy - maxR - 32);
+            vtdCtx.fillStyle = '#2563eb';
+            vtdCtx.fillText('BDC (180° / 540°)', cx, cy + maxR + 40);
+
+            // Helper to draw spiral 720° arc
+            function drawSpiralArc(startDeg, endDeg, color, lineW) {
+                vtdCtx.beginPath();
+                const steps = Math.max(20, Math.abs(endDeg - startDeg));
+                for (let i = 0; i <= steps; i++) {
+                    const deg = startDeg + ((endDeg - startDeg) * i) / steps;
+                    const r = maxR * (0.95 - (Math.max(0, deg) / 720) * 0.36);
+                    const rad = ((deg - 90) * Math.PI) / 180;
+                    const x = cx + Math.cos(rad) * r;
+                    const y = cy + Math.sin(rad) * r;
+                    if (i === 0) vtdCtx.moveTo(x, y);
+                    else vtdCtx.lineTo(x, y);
+                }
+                vtdCtx.strokeStyle = color;
+                vtdCtx.lineWidth = lineW;
+                vtdCtx.lineCap = 'round';
+                vtdCtx.stroke();
+            }
+
+            if (vtdMode === 'ideal') {
+                drawSpiralArc(0, 180, '#0284c7', 9);     // Suction
+                drawSpiralArc(180, 360, '#d97706', 9);   // Compression
+                drawSpiralArc(360, 540, '#ea580c', 9);   // Power
+                drawSpiralArc(540, 720, '#64748b', 9);   // Exhaust
+
+                // Event Markers
+                drawVtdMarker(cx, cy, maxR, 0, 'IVO (0°)', '#0284c7', -42, -8);
+                drawVtdMarker(cx, cy, maxR, 180, 'IVC (180°)', '#0284c7', -46, 16);
+                drawVtdMarker(cx, cy, maxR, 360, 'IGN (360°)', '#dc2626', 44, -8);
+                drawVtdMarker(cx, cy, maxR, 540, 'EVO (540°)', '#475569', 46, 16);
+                drawVtdMarker(cx, cy, maxR, 720, 'EVC (720°)', '#475569', -44, 16);
+            } else {
+                // Valve Overlap Sector Highlight (-10° to +10°)
+                vtdCtx.save();
+                vtdCtx.beginPath();
+                vtdCtx.moveTo(cx, cy);
+                vtdCtx.arc(cx, cy, maxR * 0.98, ((-10 - 90) * Math.PI) / 180, ((10 - 90) * Math.PI) / 180);
+                vtdCtx.closePath();
+                vtdCtx.fillStyle = 'rgba(147, 51, 234, 0.22)';
+                vtdCtx.fill();
+                vtdCtx.restore();
+
+                drawSpiralArc(-10, 215, '#0284c7', 9);   // Suction (225°)
+                drawSpiralArc(215, 345, '#d97706', 9);   // Compression (130°)
+                drawSpiralArc(345, 495, '#ea580c', 9);   // Power (150°)
+                drawSpiralArc(495, 730, '#64748b', 9);   // Exhaust (235°)
+
+                drawVtdMarker(cx, cy, maxR, -10, 'IVO (10° bTDC)', '#0284c7', -56, -10);
+                drawVtdMarker(cx, cy, maxR, 215, 'IVC (35° aBDC)', '#0284c7', -58, 16);
+                drawVtdMarker(cx, cy, maxR, 345, 'IGN (15° bTDC)', '#dc2626', -58, -10);
+                drawVtdMarker(cx, cy, maxR, 495, 'EVO (45° bBDC)', '#475569', 58, 16);
+                drawVtdMarker(cx, cy, maxR, 730, 'EVC (10° aTDC)', '#475569', 56, -10);
+            }
+
+            // Live Rotating Pointer Needle
+            const ptrR = maxR * (0.95 - (vtdAngle / 720) * 0.36);
+            const ptrRad = ((vtdAngle - 90) * Math.PI) / 180;
+            const px = cx + Math.cos(ptrRad) * ptrR;
+            const py = cy + Math.sin(ptrRad) * ptrR;
+
+            vtdCtx.beginPath();
+            vtdCtx.moveTo(cx, cy);
+            vtdCtx.lineTo(px, py);
+            vtdCtx.strokeStyle = '#0f172a';
+            vtdCtx.lineWidth = 2.5;
+            vtdCtx.stroke();
+
+            vtdCtx.beginPath();
+            vtdCtx.arc(cx, cy, 5, 0, Math.PI * 2);
+            vtdCtx.fillStyle = '#0f172a';
+            vtdCtx.fill();
+
+            vtdCtx.beginPath();
+            vtdCtx.arc(px, py, 6.5, 0, Math.PI * 2);
+            vtdCtx.fillStyle = '#ef4444';
+            vtdCtx.fill();
+            vtdCtx.strokeStyle = '#ffffff';
+            vtdCtx.lineWidth = 2;
+            vtdCtx.stroke();
+        }
+
+        function drawVtdMarker(cx, cy, maxR, deg, label, color, ox, oy) {
+            const clamped = Math.max(0, Math.min(720, deg));
+            const r = maxR * (0.95 - (clamped / 720) * 0.36);
+            const rad = ((deg - 90) * Math.PI) / 180;
+            const x = cx + Math.cos(rad) * r;
+            const y = cy + Math.sin(rad) * r;
+
+            vtdCtx.beginPath();
+            vtdCtx.arc(x, y, 5, 0, Math.PI * 2);
+            vtdCtx.fillStyle = color;
+            vtdCtx.fill();
+            vtdCtx.strokeStyle = '#ffffff';
+            vtdCtx.lineWidth = 1.5;
+            vtdCtx.stroke();
+
+            vtdCtx.font = 'bold 11px Inter, sans-serif';
+            vtdCtx.fillStyle = color;
+            vtdCtx.textAlign = 'center';
+            vtdCtx.fillText(label, x + ox, y + oy);
+        }
+
+        // =========================================================================
+        // TAB 3: BRIGHT STUDIO-LIT 3D EXPLODED VIEW WITH LIVE 3D PART LABELS
+        // =========================================================================
+        let threeInitialized = false;
+        let scene, camera, renderer;
+        let partGroups = [];
+        let explodeFactor = 0.85;
+        let explodeTarget = 0.85;
+        let show3dLabels = true;
+        let selected3dIdx = 5; // Piston selected initially
+
+        // Custom smooth Orbit & Zoom Camera State (zero external OrbitControls dependency issues)
+        let camTheta = 0.55;
+        let camPhi = 1.25;
+        let camRadius = 15.5;
+        let camTargetY = 0.2;
+        let isDragging3d = false;
+        let prevPointer = { x: 0, y: 0 };
+        let initialPinchDist = 0;
+
+        const EXPLODED_3D_SPECS = [
+            {
+                id: 'spark_plug',
+                label: '૧. સ્પાર્ક પ્લગ (Spark Plug)',
+                mat: 'સિરામિક ઇન્સ્યુલેટર અને નિકલ એલોય',
+                desc: 'સિલિન્ડર હેડની ટોચ પર ફિટ થાય છે અને કમ્પ્રેશન સ્ટ્રોકના અંતે ઇલેક્ટ્રિક તણખો (Spark) આપીને હવા-પેટ્રોલના મિશ્રણનું દહન કરે છે.',
+                assembledY: 4.35,
+                explodedY: 7.4,
+                labelSide: 1
+            },
+            {
+                id: 'camshaft',
+                label: '૨. કેમશાફ્ટ (Camshaft)',
+                mat: 'ફોર્જ્ડ એલોય સ્ટીલ',
+                desc: 'તેના કેમ લોબ્સ (Cam Lobes) દ્વારા ઇન્લેટ અને એક્ઝોસ્ટ વાલ્વને યોગ્ય સમયે ખોલે છે. તે ક્રેન્કશાફ્ટ કરતાં અડધી ઝડપે ફરે છે.',
+                assembledY: 3.85,
+                explodedY: 6.1,
+                labelSide: -1
+            },
+            {
+                id: 'valves',
+                label: '૩. વાલ્વ અને સ્પ્રિંગ્સ (Valves & Springs)',
+                mat: 'સિલિકોન ક્રોમ સ્ટીલ',
+                desc: 'ઇન્લેટ વાલ્વ તાજું મિશ્રણ અંદર આવવા દે છે, એક્ઝોસ્ટ વાલ્વ બળેલા ધુમાડા બહાર કાઢે છે અને વાલ્વ સ્પ્રિંગ વાલ્વને ચુસ્ત રીતે બંધ રાખે છે.',
+                assembledY: 3.15,
+                explodedY: 4.85,
+                labelSide: 1
+            },
+            {
+                id: 'cylinder_head',
+                label: '૪. સિલિન્ડર હેડ (Cylinder Head)',
+                mat: 'એલ્યુમિનિયમ એલોય (Aluminum Alloy)',
+                desc: 'સિલિન્ડર બ્લોકની ઉપરના ભાગને બંધ કરી કમ્બશન ચેમ્બર બનાવે છે અને વાલ્વ, પોર્ટ્સ તથા સ્પાર્ક પ્લગને ધારણ કરે છે.',
+                assembledY: 2.35,
+                explodedY: 3.4,
+                labelSide: -1
+            },
+            {
+                id: 'cylinder_block',
+                label: '૫. સિલિન્ડર બ્લોક (Cylinder Block)',
+                mat: 'ગ્રે કાસ્ટ આયર્ન (Grey Cast Iron)',
+                desc: 'એન્જિનનું મુખ્ય માળખું છે, જેની અંદર સિલિન્ડર બોર હોય છે અને બહાર એર-કુલિંગ માટે કુલિંગ ફિન્સ (Cooling Fins) આપેલી હોય છે.',
+                assembledY: 0.75,
+                explodedY: 1.25,
+                labelSide: 1
+            },
+            {
+                id: 'piston',
+                label: '૬. પિસ્ટન અને રિંગ્સ (Piston & Rings)',
+                mat: 'એલ્યુમિનિયમ એલોય અને કાસ્ટ આયર્ન',
+                desc: 'પિસ્ટન સિલિન્ડરમાં ઉપર-નીચે ગતિ કરે છે. તેના ઉપરના ખાંચામાં કમ્પ્રેશન રિંગ્સ ગેસ લીકેજ રોકે છે અને નીચેની ઓઇલ રિંગ વધારાનું લુબ્રિકેટિંગ ઓઇલ સાફ કરે છે.',
+                assembledY: 0.9,
+                explodedY: -0.95,
+                labelSide: -1
+            },
+            {
+                id: 'con_rod',
+                label: '૭. કનેક્ટિંગ રોડ (Connecting Rod)',
+                mat: 'ફોર્જ્ડ એલોય સ્ટીલ (I-Beam)',
+                desc: 'ગજન પિન દ્વારા પિસ્ટનને અને ક્રેન્કપિન દ્વારા ક્રેન્કશાફ્ટને જોડે છે તથા પિસ્ટનની સીધી ગતિને ગોળાકાર ગતિમાં ફેરવે છે.',
+                assembledY: -0.35,
+                explodedY: -2.85,
+                labelSide: 1
+            },
+            {
+                id: 'crankshaft',
+                label: '૮. ક્રેન્કશાફ્ટ (Crankshaft)',
+                mat: 'ફોર્જ્ડ સ્ટીલ (Forged Steel)',
+                desc: 'પિસ્ટનની રેસિપ્રોકેટિંગ ગતિને રોટરી પાવરમાં ફેરવે છે અને કાઉન્ટરવેઇટ દ્વારા એન્જિનનું સંતુલન જાળવે છે.',
+                assembledY: -1.75,
+                explodedY: -4.75,
+                labelSide: -1
+            },
+            {
+                id: 'flywheel',
+                label: '૯. ફ્લાયવ્હીલ (Flywheel)',
+                mat: 'કાસ્ટ આયર્ન (Cast Iron)',
+                desc: 'ક્રેન્કશાફ્ટના છેડે લાગેલું ભારે પૈડું છે જે પાવર સ્ટ્રોકની ઊર્જા સંગ્રહીને બાકીના ૩ સ્ટ્રોકમાં એન્જિનની ગતિ એકસમાન રાખે છે.',
+                assembledY: -1.75,
+                explodedY: -4.75,
+                labelSide: 1
+            },
+            {
+                id: 'crankcase',
+                label: '૧૦. ઓઇલ સમ્પ / ક્રેન્કકેસ (Oil Sump)',
+                mat: 'પ્રેસ્ડ સ્ટીલ / એલ્યુમિનિયમ',
+                desc: 'એન્જિનના નીચેના ભાગને ઢાંકે છે અને લુબ્રિકેટિંગ ઓઇલનો સંગ્રહ કરે છે.',
+                assembledY: -2.75,
+                explodedY: -6.55,
+                labelSide: 1
+            }
+        ];
+
+        function initThreeScene() {
+            threeInitialized = true;
+            const canvas = document.getElementById('threeCanvas');
+            const wrapper = document.getElementById('three-wrapper');
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf1f5f9); // Bright clean studio light gray
+
+            camera = new THREE.PerspectiveCamera(42, wrapper.clientWidth / wrapper.clientHeight, 0.1, 100);
+            update3dCameraPosition();
+
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+            renderer.outputEncoding = THREE.sRGBEncoding;
+
+            // Bright Three-Point Studio Lighting (Zero dark shadows)
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.05);
+            hemiLight.position.set(0, 20, 0);
+            scene.add(hemiLight);
+
+            const keyLight = new THREE.DirectionalLight(0xffffff, 0.95);
+            keyLight.position.set(8, 14, 10);
+            scene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.65);
+            fillLight.position.set(-10, 6, -8);
+            scene.add(fillLight);
+
+            // Realistic Bright Metallic Materials
+            const matAluminum = new THREE.MeshStandardMaterial({ color: 0xdbe4ee, metalness: 0.45, roughness: 0.28 });
+            const matSteel = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.65, roughness: 0.22 });
+            const matChrome = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.8, roughness: 0.15 });
+            const matCastIron = new THREE.MeshStandardMaterial({ color: 0x526071, metalness: 0.5, roughness: 0.42 });
+            const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, metalness: 0.65, roughness: 0.25 });
+            const matCeramic = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.05, roughness: 0.2 });
+            const matRingDark = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 });
+
+            partGroups = [];
+
+            // 1. Spark Plug
+            const gSpark = new THREE.Group();
+            const spInsulator = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.55, 20), matCeramic);
+            spInsulator.position.y = 0.35;
+            const spTerminal = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.18, 16), matCopper);
+            spTerminal.position.y = 0.7;
+            const spHex = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.25, 6), matSteel);
+            const spThread = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.28, 16), matChrome);
+            spThread.position.y = -0.25;
+            gSpark.add(spInsulator, spTerminal, spHex, spThread);
+            scene.add(gSpark);
+            partGroups.push(gSpark);
+
+            // 2. Camshaft
+            const gCam = new THREE.Group();
+            const camShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 2.5, 24), matSteel);
+            camShaft.rotation.z = Math.PI / 2;
+            const lobe1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.55, 0.32), matChrome);
+            lobe1.position.set(-0.55, 0.1, 0);
+            const lobe2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.55, 0.32), matChrome);
+            lobe2.position.set(0.55, -0.1, 0);
+            const camGear = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.16, 28), matCopper);
+            camGear.rotation.z = Math.PI / 2;
+            camGear.position.x = -1.25;
+            gCam.add(camShaft, lobe1, lobe2, camGear);
+            scene.add(gCam);
+            partGroups.push(gCam);
+
+            // 3. Valves & Helical Springs
+            const gValves = new THREE.Group();
+            [-0.52, 0.52].forEach((vx, idx) => {
+                const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.95, 16), matChrome);
+                stem.position.set(vx, 0.15, 0);
+                const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.34, 0.14, 24), idx === 0 ? matSteel : matCopper);
+                disc.position.set(vx, -0.35, 0);
+                // Spring rings
+                for (let s = 0; s < 5; s++) {
+                    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.026, 10, 24), matSteel);
+                    coil.rotation.x = Math.PI / 2;
+                    coil.position.set(vx, 0.05 + s * 0.11, 0);
+                    gValves.add(coil);
+                }
+                gValves.add(stem, disc);
+            });
+            scene.add(gValves);
+            partGroups.push(gValves);
+
+            // 4. Cylinder Head
+            const gHead = new THREE.Group();
+            const headBlock = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.85, 2.35), matAluminum);
+            const intakePort = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.75, 20), matSteel);
+            intakePort.rotation.z = Math.PI / 2;
+            intakePort.position.set(-1.45, 0.05, 0);
+            const exhaustPort = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.75, 20), matCastIron);
+            exhaustPort.rotation.z = Math.PI / 2;
+            exhaustPort.position.set(1.45, 0.05, 0);
+            gHead.add(headBlock, intakePort, exhaustPort);
+            scene.add(gHead);
+            partGroups.push(gHead);
+
+            // 5. Cylinder Block with Cooling Fins
+            const gBlock = new THREE.Group();
+            const cylSleeve = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.18, 1.18, 2.15, 32, 1, true),
+                new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.45, roughness: 0.35, side: THREE.DoubleSide })
+            );
+            gBlock.add(cylSleeve);
+            for (let f = -0.85; f <= 0.85; f += 0.28) {
+                const fin = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.07, 2.55), matCastIron);
+                fin.position.y = f;
+                gBlock.add(fin);
+            }
+            scene.add(gBlock);
+            partGroups.push(gBlock);
+
+            // 6. Piston & 3 Piston Rings
+            const gPiston = new THREE.Group();
+            const pistonBody = new THREE.Mesh(new THREE.CylinderGeometry(1.02, 1.02, 1.15, 32), matAluminum);
+            const wristPin = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.12, 20), matChrome);
+            wristPin.rotation.z = Math.PI / 2;
+            wristPin.position.y = -0.12;
+            gPiston.add(pistonBody, wristPin);
+            [0.38, 0.24, 0.10].forEach((ry, idx) => {
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(1.03, 0.028, 10, 36), idx === 2 ? matCopper : matRingDark);
+                ring.rotation.x = Math.PI / 2;
+                ring.position.y = ry;
+                gPiston.add(ring);
+            });
+            scene.add(gPiston);
+            partGroups.push(gPiston);
+
+            // 7. Connecting Rod
+            const gConRod = new THREE.Group();
+            const shank = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.65, 0.32), matSteel);
+            const smallEnd = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.36, 24), matChrome);
+            smallEnd.rotation.z = Math.PI / 2;
+            smallEnd.position.y = 0.82;
+            const bigEnd = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.42, 24), matChrome);
+            bigEnd.rotation.z = Math.PI / 2;
+            bigEnd.position.y = -0.82;
+            gConRod.add(shank, smallEnd, bigEnd);
+            scene.add(gConRod);
+            partGroups.push(gConRod);
+
+            // 8. Crankshaft
+            const gCrank = new THREE.Group();
+            const mainShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 2.5, 24), matChrome);
+            mainShaft.rotation.z = Math.PI / 2;
+            const web1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.1, 0.65), matCastIron);
+            web1.position.set(-0.42, 0.22, 0);
+            const web2 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.1, 0.65), matCastIron);
+            web2.position.set(0.42, 0.22, 0);
+            const crankPin = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.85, 24), matCopper);
+            crankPin.rotation.z = Math.PI / 2;
+            crankPin.position.set(0, 0.55, 0);
+            gCrank.add(mainShaft, web1, web2, crankPin);
+            scene.add(gCrank);
+            partGroups.push(gCrank);
+
+            // 9. Flywheel (Offset to the left side along Crankshaft axis)
+            const gFlywheel = new THREE.Group();
+            const fwDisc = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.38, 0.28, 36), matCastIron);
+            fwDisc.rotation.z = Math.PI / 2;
+            const fwGearRing = new THREE.Mesh(new THREE.TorusGeometry(1.39, 0.05, 10, 36), matCopper);
+            fwGearRing.rotation.y = Math.PI / 2;
+            gFlywheel.add(fwDisc, fwGearRing);
+            scene.add(gFlywheel);
+            partGroups.push(gFlywheel);
+
+            // 10. Oil Sump / Crankcase Pan
+            const gSump = new THREE.Group();
+            const sumpPan = new THREE.Mesh(new THREE.BoxGeometry(2.75, 0.75, 2.45), matAluminum);
+            const drainPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.15, 6), matCopper);
+            drainPlug.position.y = -0.42;
+            gSump.add(sumpPan, drainPlug);
+            scene.add(gSump);
+            partGroups.push(gSump);
+
+            // Create HTML Pill Labels & SVG Leader Lines
+            build3dLabelElements();
+            applyExplodePositions(explodeFactor);
+            select3dPart(selected3dIdx);
+
+            // Touch & Mouse Orbit + Pinch/Wheel Zoom Events
+            wrapper.addEventListener('pointerdown', (e) => {
+                if (e.target.closest('.part-3d-label')) return;
+                isDragging3d = true;
+                prevPointer = { x: e.clientX, y: e.clientY };
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!isDragging3d || activeTab !== '3d') return;
+                const dx = e.clientX - prevPointer.x;
+                const dy = e.clientY - prevPointer.y;
+                prevPointer = { x: e.clientX, y: e.clientY };
+                camTheta -= dx * 0.008;
+                camPhi = Math.max(0.25, Math.min(Math.PI - 0.25, camPhi - dy * 0.008));
+                update3dCameraPosition();
+            });
+
+            window.addEventListener('pointerup', () => {
+                isDragging3d = false;
+            });
+
+            wrapper.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                camRadius = Math.max(8, Math.min(24, camRadius + e.deltaY * 0.01));
+                update3dCameraPosition();
+            }, { passive: false });
+
+            wrapper.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 2) {
+                    isDragging3d = false;
+                    initialPinchDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                }
+            }, { passive: true });
+
+            wrapper.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 2 && initialPinchDist > 0) {
+                    const dist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    const delta = initialPinchDist - dist;
+                    camRadius = Math.max(8, Math.min(24, camRadius + delta * 0.03));
+                    initialPinchDist = dist;
+                    update3dCameraPosition();
+                }
+            }, { passive: true });
+        }
+
+        function update3dCameraPosition() {
+            if (!camera) return;
+            camera.position.x = camRadius * Math.sin(camPhi) * Math.sin(camTheta);
+            camera.position.y = camTargetY + camRadius * Math.cos(camPhi);
+            camera.position.z = camRadius * Math.sin(camPhi) * Math.cos(camTheta);
+            camera.lookAt(0, camTargetY, 0);
+        }
+
+        function reset3dCamera() {
+            camTheta = 0.55;
+            camPhi = 1.25;
+            camRadius = 15.5;
+            camTargetY = 0.2;
+            update3dCameraPosition();
+        }
+
+        function build3dLabelElements() {
+            const htmlLayer = document.getElementById('labels-html');
+            const svgLayer = document.getElementById('labels-svg');
+            htmlLayer.innerHTML = '';
+            svgLayer.innerHTML = '';
+
+            EXPLODED_3D_SPECS.forEach((spec, idx) => {
+                // SVG Leader Line + Anchor Dot
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('id', `leader-line-${idx}`);
+                line.setAttribute('stroke', '#334155');
+                line.setAttribute('stroke-width', '1.5');
+                line.setAttribute('stroke-dasharray', '3,2');
+                svgLayer.appendChild(line);
+
+                const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                dot.setAttribute('id', `leader-dot-${idx}`);
+                dot.setAttribute('r', '3.5');
+                dot.setAttribute('fill', '#2563eb');
+                svgLayer.appendChild(dot);
+
+                // HTML Pill Badge
+                const badge = document.createElement('button');
+                badge.id = `label-badge-${idx}`;
+                badge.className = 'part-3d-label px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-extrabold border shadow-sm bg-white/95 text-slate-800 border-slate-300 hover:border-blue-500';
+                badge.textContent = spec.label;
+                badge.onclick = () => select3dPart(idx);
+                htmlLayer.appendChild(badge);
+            });
+        }
+
+        function select3dPart(idx) {
+            selected3dIdx = idx;
+            const spec = EXPLODED_3D_SPECS[idx];
+            document.getElementById('p3d-name').textContent = spec.label;
+            document.getElementById('p3d-mat').textContent = `મટિરિયલ: ${spec.mat}`;
+            document.getElementById('p3d-desc').textContent = spec.desc;
+
+            EXPLODED_3D_SPECS.forEach((_, i) => {
+                const badge = document.getElementById(`label-badge-${i}`);
+                if (badge) {
+                    badge.className = i === idx
+                        ? 'part-3d-label px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-extrabold border-2 shadow-md bg-blue-600 text-white border-blue-700 z-20'
+                        : 'part-3d-label px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-lg text-[10px] sm:text-xs font-extrabold border shadow-sm bg-white/95 text-slate-800 border-slate-300 hover:border-blue-500 z-10';
+                }
+            });
+        }
+
+        function applyExplodePositions(f) {
+            if (!partGroups.length) return;
+            EXPLODED_3D_SPECS.forEach((spec, idx) => {
+                const grp = partGroups[idx];
+                const y = spec.assembledY + (spec.explodedY - spec.assembledY) * f;
+                grp.position.y = y;
+
+                // Flywheel slides outward along -X axis when exploded
+                if (spec.id === 'flywheel') {
+                    grp.position.x = -1.45 - f * 1.45;
+                }
+            });
+        }
+
+        function onExplodeSlider(val) {
+            explodeTarget = Number(val) / 100;
+            explodeFactor = explodeTarget;
+            document.getElementById('explode-pct').textContent = `${val}%`;
+            applyExplodePositions(explodeFactor);
+        }
+
+        function setExplodeTarget(target) {
+            explodeTarget = target;
+            document.getElementById('explode-slider').value = Math.round(target * 100);
+            document.getElementById('explode-pct').textContent = `${Math.round(target * 100)}%`;
+        }
+
+        function toggle3dLabels() {
+            show3dLabels = !show3dLabels;
+            const btn = document.getElementById('btn-toggle-labels');
+            const htmlLayer = document.getElementById('labels-html');
+            const svgLayer = document.getElementById('labels-svg');
+            if (show3dLabels) {
+                btn.textContent = '🏷️ નામ: ચાલુ (ON)';
+                btn.className = 'px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-bold transition';
+                htmlLayer.style.display = 'block';
+                svgLayer.style.display = 'block';
+            } else {
+                btn.textContent = '🏷️ નામ: બંધ (OFF)';
+                btn.className = 'px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 text-xs font-bold transition';
+                htmlLayer.style.display = 'none';
+                svgLayer.style.display = 'none';
+            }
+        }
+
+        function update3dProjectedLabels() {
+            if (!threeInitialized || !show3dLabels) return;
+            const wrapper = document.getElementById('three-wrapper');
+            const W = wrapper.clientWidth;
+            const H = wrapper.clientHeight;
+            if (W === 0 || H === 0) return;
+
+            const vec = new THREE.Vector3();
+            EXPLODED_3D_SPECS.forEach((spec, idx) => {
+                const grp = partGroups[idx];
+                vec.set(grp.position.x, grp.position.y, grp.position.z);
+                vec.project(camera);
+
+                const sx = (vec.x * 0.5 + 0.5) * W;
+                const sy = (-vec.y * 0.5 + 0.5) * H;
+
+                // Alternate left/right clean horizontal offset so labels never collide
+                const isMobile = W < 640;
+                const offsetX = spec.labelSide * (isMobile ? Math.min(82, W * 0.24) : Math.min(165, W * 0.22));
+                const lx = Math.max(68, Math.min(W - 68, sx + offsetX));
+                const ly = Math.max(18, Math.min(H - 18, sy));
+
+                const badge = document.getElementById(`label-badge-${idx}`);
+                const line = document.getElementById(`leader-line-${idx}`);
+                const dot = document.getElementById(`leader-dot-${idx}`);
+
+                if (badge && line && dot) {
+                    badge.style.left = `${lx}px`;
+                    badge.style.top = `${ly}px`;
+
+                    dot.setAttribute('cx', sx);
+                    dot.setAttribute('cy', sy);
+
+                    line.setAttribute('x1', sx);
+                    line.setAttribute('y1', sy);
+                    line.setAttribute('x2', lx);
+                    line.setAttribute('y2', ly);
+                }
+            });
+        }
+
+        function resizeThreeCanvas() {
+            if (!threeInitialized) return;
+            const wrapper = document.getElementById('three-wrapper');
+            if (wrapper.clientWidth === 0 || wrapper.clientHeight === 0) return;
+            camera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+        }
+
+        // =========================================================================
+        // TAB 4: 10 MCQ QUIZ IN GUJARATI
+        // =========================================================================
+        const QUIZ_QUESTIONS = [
+            {
+                q: '૧. ફોર-સ્ટ્રોક પેટ્રોલ એન્જિનમાં એક કાર્યચક્ર (Cycle) પૂર્ણ થવા માટે ક્રેન્કશાફ્ટ કેટલા ચક્ર ફરે છે?',
+                opts: ['૧ ચક્ર (360°)', '૨ ચક્ર (720°)', '૩ ચક્ર (1080°)', '૪ ચક્ર (1440°)'],
+                ans: 1,
+                exp: 'દરેક સ્ટ્રોક 180° નો હોય છે, તેથી 4 સ્ટ્રોક × 180° = 720° એટલે કે ક્રેન્કશાફ્ટના ૨ ચક્ર પૂર્ણ થાય છે.'
+            },
+            {
+                q: '૨. સક્શન સ્ટ્રોક દરમિયાન પેટ્રોલ એન્જિનના સિલિન્ડરમાં શું દાખલ થાય છે?',
+                opts: ['માત્ર શુદ્ધ હવા', 'માત્ર પેટ્રોલ', 'હવા અને પેટ્રોલનું મિશ્રણ', 'એક્ઝોસ્ટ ગેસ'],
+                ans: 2,
+                exp: 'પેટ્રોલ એન્જિનમાં સક્શન સ્ટ્રોક દરમિયાન કાર્બ્યુરેટર અથવા MPFI દ્વારા હવા અને પેટ્રોલનું મિશ્રણ અંદર ખેંચાય છે.'
+            },
+            {
+                q: '૩. કયા સ્ટ્રોક દરમિયાન ઇન્લેટ અને એક્ઝોસ્ટ બંને વાલ્વ બંધ રહે છે?',
+                opts: ['સક્શન અને એક્ઝોસ્ટ', 'કમ્પ્રેશન અને પાવર', 'માત્ર સક્શન', 'માત્ર એક્ઝોસ્ટ'],
+                ans: 1,
+                exp: 'કમ્પ્રેશન અને પાવર સ્ટ્રોક દરમિયાન કમ્બશન ચેમ્બરને સંપૂર્ણ સીલ રાખવા બંને વાલ્વ બંધ રહે છે.'
+            },
+            {
+                q: '૪. કેમશાફ્ટ (Camshaft) ની ગતિ ક્રેન્કશાફ્ટની ગતિ કરતાં કેટલી હોય છે?',
+                opts: ['બમણી (2:1)', 'સમાન (1:1)', 'અડધી (1:2)', 'ચોથા ભાગની (1:4)'],
+                ans: 2,
+                exp: 'ક્રેન્કશાફ્ટના બે ચક્ર દરમિયાન દરેક વાલ્વ એક જ વાર ખુલે છે, તેથી કેમશાફ્ટ ક્રેન્કશાફ્ટથી અડધી ઝડપે ફરે છે.'
+            },
+            {
+                q: '૫. પેટ્રોલ એન્જિનમાં હવા-પેટ્રોલના મિશ્રણને સળગાવવા માટે શાનો ઉપયોગ થાય છે?',
+                opts: ['ફ્યુઅલ ઇન્જેક્ટર', 'હીટર પ્લગ', 'સ્પાર્ક પ્લગ (Spark Plug)', 'કમ્પ્રેશન રિંગ'],
+                ans: 2,
+                exp: 'કમ્પ્રેશન સ્ટ્રોકના અંતે સ્પાર્ક પ્લગ દ્વારા ઇલેક્ટ્રિક તણખો (Spark) ઉત્પન્ન કરીને મિશ્રણને સળગાવવામાં આવે છે.'
+            },
+            {
+                q: '૬. પિસ્ટનની ઉપર-નીચેની (Reciprocating) ગતિને ગોળાકાર (Rotary) ગતિમાં કોણ ફેરવે છે?',
+                opts: ['કેમશાફ્ટ', 'કનેક્ટિંગ રોડ અને ક્રેન્કશાફ્ટ', 'વાલ્વ સ્પ્રિંગ', 'સ્પાર્ક પ્લગ'],
+                ans: 1,
+                exp: 'કનેક્ટિંગ રોડ પિસ્ટનની સીધી ગતિને ક્રેન્કશાફ્ટ સુધી પહોંચાડીને રોટરી ગતિમાં રૂપાંતરિત કરે છે.'
+            },
+            {
+                q: '૭. પાવર સ્ટ્રોક સિવાયના બાકીના ત્રણ સ્ટ્રોકમાં એન્જિનને સતત ફરતું રાખવાનું કાર્ય કોણ કરે છે?',
+                opts: ['ફ્લાયવ્હીલ (Flywheel)', 'સ્પાર્ક પ્લગ', 'ઇન્લેટ વાલ્વ', 'ઓઇલ પંપ'],
+                ans: 0,
+                exp: 'ફ્લાયવ્હીલ પાવર સ્ટ્રોકની ઊર્જાનો સંગ્રહ કરે છે અને બાકીના ત્રણ નિષ્ક્રિય સ્ટ્રોકમાં એન્જિનની ગતિ જાળવી રાખે છે.'
+            },
+            {
+                q: '૮. એક્ઝોસ્ટ સ્ટ્રોક દરમિયાન પિસ્ટન કઈ દિશામાં ગતિ કરે છે?',
+                opts: ['TDC થી BDC તરફ', 'BDC થી TDC તરફ', 'સ્થિર રહે છે', 'ગોળાકાર ફરે છે'],
+                ans: 1,
+                exp: 'એક્ઝોસ્ટ સ્ટ્રોકમાં પિસ્ટન BDC થી TDC તરફ ઉપર જઈને બળેલા ધુમાડાને એક્ઝોસ્ટ વાલ્વ દ્વારા બહાર ધકેલે છે.'
+            },
+            {
+                q: '૯. વાસ્તવિક (Actual) વાલ્વ ટાઈમિંગમાં જ્યારે ઇન્લેટ અને એક્ઝોસ્ટ બંને વાલ્વ એકસાથે ખુલ્લા હોય તેને શું કહેવાય?',
+                opts: ['વાલ્વ લેગ', 'વાલ્વ લીડ', 'વાલ્વ ઓવરલેપ (Valve Overlap)', 'ઇગ્નીશન એડવાન્સ'],
+                ans: 2,
+                exp: 'TDC ની આસપાસ જ્યારે એક્ઝોસ્ટ વાલ્વ બંધ થતો હોય અને ઇન્લેટ વાલ્વ ખુલી ગયો હોય તે સ્થિતિને વાલ્વ ઓવરલેપ કહેવાય છે.'
+            },
+            {
+                q: '૧૦. પિસ્ટન પર કમ્પ્રેશન રિંગ્સ લગાવવાનો મુખ્ય હેતુ શું છે?',
+                opts: ['અવાજ ઘટાડવો', 'કમ્બશન ચેમ્બરમાંથી ગેસ લીકેજ રોકવો', 'વાલ્વ ખોલવા', 'સ્પાર્ક આપવો'],
+                ans: 1,
+                exp: 'કમ્પ્રેશન રિંગ્સ પિસ્ટન અને સિલિન્ડર દિવાલ વચ્ચે ચુસ્ત સીલ બનાવીને ગેસ લીકેજ અટકાવે છે.'
+            }
+        ];
+
+        let quizAnswers = {};
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => {
+                const userAns = quizAnswers[qIdx];
+                return `
+                    <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 sm:p-4">
+                        <div class="text-xs sm:text-sm font-extrabold text-slate-900 mb-2.5">${item.q}</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${item.opts.map((opt, oIdx) => {
+                                let cls = 'bg-white hover:bg-blue-50 text-slate-800 border-slate-300';
+                                if (userAns !== undefined) {
+                                    if (oIdx === item.ans) {
+                                        cls = 'bg-emerald-100 text-emerald-900 border-emerald-500 font-extrabold';
+                                    } else if (oIdx === userAns) {
+                                        cls = 'bg-rose-100 text-rose-900 border-rose-500 font-bold';
+                                    } else {
+                                        cls = 'bg-white text-slate-400 border-slate-200';
+                                    }
+                                }
+                                return `
+                                    <button onclick="answerQuiz(${qIdx}, ${oIdx})" ${userAns !== undefined ? 'disabled' : ''}
+                                        class="text-left px-3 py-2 rounded-lg border text-xs sm:text-sm transition ${cls}">
+                                        ${opt}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${userAns !== undefined ? `
+                            <div class="mt-2.5 text-xs p-2.5 rounded-lg ${userAns === item.ans ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'}">
+                                <strong>${userAns === item.ans ? '✅ સાચો જવાબ!' : '❌ ખોટો જવાબ.'}</strong> ${item.exp}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            let score = 0;
+            Object.keys(quizAnswers).forEach(k => {
+                if (quizAnswers[k] === QUIZ_QUESTIONS[k].ans) score++;
+            });
+            document.getElementById('quiz-score').textContent = score;
+        }
+
+        function answerQuiz(qIdx, oIdx) {
+            if (quizAnswers[qIdx] !== undefined) return;
+            quizAnswers[qIdx] = oIdx;
+            renderQuiz();
+        }
+
+        function resetQuiz() {
+            quizAnswers = {};
+            renderQuiz();
+        }
+
+        // =========================================================================
+        // MAIN UNIFIED ANIMATION LOOP & INITIALIZATION
+        // =========================================================================
+        let lastTime = performance.now();
+
+        function mainLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (activeTab === 'sim' && simPlaying) {
+                const degPerSec = (simRpm / 60) * 360 * 0.35;
+                simAngle = (simAngle + degPerSec * dt) % 720;
+                update2dTelemetry();
+                draw2dEngine();
+            } else if (activeTab === 'vtd' && vtdPlaying) {
+                const speedVal = Number(document.getElementById('vtd-speed').value);
+                vtdAngle = (vtdAngle + speedVal * 32 * dt) % 720;
+                updateVtdReadout();
+                drawVtdDiagram();
+            } else if (activeTab === '3d' && threeInitialized) {
+                if (Math.abs(explodeTarget - explodeFactor) > 0.002) {
+                    explodeFactor += (explodeTarget - explodeFactor) * Math.min(1, dt * 8);
+                    applyExplodePositions(explodeFactor);
+                }
+                renderer.render(scene, camera);
+                update3dProjectedLabels();
+            }
+
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.addEventListener('resize', () => {
+            if (activeTab === 'sim') {
+                resize2dCanvas();
+                draw2dEngine();
+            } else if (activeTab === 'vtd') {
+                resizeVtdCanvas();
+                drawVtdDiagram();
+            } else if (activeTab === '3d') {
+                resizeThreeCanvas();
+            }
+        });
+
+        window.onload = function () {
+            init2dPartPills();
+            resize2dCanvas();
+            update2dTelemetry();
+            draw2dEngine();
+
+            renderVtdTable();
+            updateVtdReadout();
+            renderQuiz();
+
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>
